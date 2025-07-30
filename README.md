@@ -89,9 +89,9 @@ python MLSG-AIR.py --dataset KS20 --probe probe
 # --gpu [0, 1, ...]
 
 ```
-Please see ```MoCos.py``` for more details.
+Please see ```MLSG-AIR.py``` for more details.
 
-To print evaluation results (Top-1, Top-5, Top-10 Accuracy, mAP) of the best model saved in default directory (```ReID_Models/(Dataset)/(Probe)```), run:
+To print Rank-1 accuracy, Rank-5 accuracy, Rank-10 accuracy and mAP when applying different-granularity representations (coarse, medium, fine, and combination (final setting)) of the best model saved in default directory (```ReID_Models/(Dataset)/(Probe)```), run:
 
 ```bash
 python MLSG-AIR.py --dataset KS20 --probe probe --mode Eval
