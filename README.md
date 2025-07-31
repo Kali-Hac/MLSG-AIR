@@ -36,8 +36,26 @@ Please download the pre-processed datasets and model files while unzipping them 
 **Note**: The access to the Vislab Multi-view KS20 dataset and RGB-estimated 3D gait dataset (3DGait) are available upon request. If you have signed the license agreement and been granted the right to use them, please email us with the signed agreement and we will share the complete pre-processed KS20 and 3DGait data. The original datasets can be downloaded here: [IAS-Lab](http://robotics.dei.unipd.it/reid/index.php/downloads), [BIWI](http://robotics.dei.unipd.it/reid/index.php/downloads), [KGBD](https://www.researchgate.net/publication/275023745_Kinect_Gait_Biometry_Dataset_-_data_from_164_individuals_walking_in_front_of_a_X-Box_360_Kinect_Sensor), [KS20](http://vislab.isr.ist.utl.pt/datasets/#ks20), [3DGait](https://github.com/lisqzqng/Video-based-gait-analysis-for-dementia?tab=readme-ov-file). 
 
 
-## Dataset Structure
-After downloading pre-processed datasets, the folder structure of datasets should be as follows:
+## Model and Dataset Structure
+The full folder structure for running the model should be as follows:
+```bash
+MLSG-AIR
+├── MLSG-AIR.py
+├── utils
+├── CLIP_model
+├── CLIP_checkpoints
+├── Datasets
+│   ├── IAS
+│   ├── BIWI
+│   ├── KGBD
+│   └── ...
+└── Gait_desriptions
+    ├── D_1
+    ├── D_2
+    └── D_3
+```
+
+After downloading pre-processed datasets (including two datasets requiring licences), the complete folder structure of datasets should be as follows:
 ```bash
 Datasets
 ├─ BIWI
