@@ -73,8 +73,8 @@ FLAGS = tf.app.flags.FLAGS
 k1, k2 = int(FLAGS.k1), int(FLAGS.k2)
 
 # check parameters
-if FLAGS.dataset not in ['IAS', 'KGBD', 'KS20', 'BIWI', '3DGait_D3']:
-	raise Exception('Dataset must be IAS, KGBD, KS20, BIWI.')
+if FLAGS.dataset not in ['IAS-L', 'KGBD-L', 'KS20-L', 'BIWI-L', '3DGait_D3']:
+	raise Exception('Dataset must be IAS-L, KGBD-L, KS20-L, BIWI-L')
 
 if FLAGS.probe not in ['probe', 'Walking', 'Still', 'A', 'B']:
 	raise Exception('Dataset probe must be "A" (for IAS-A), "B" (for IAS-B), "probe" (for KS20, KGBD).')
@@ -83,7 +83,7 @@ if FLAGS.mode not in ['Train', 'Eval']:
 	raise Exception('Mode must be Train or Eval.')
 
 os.environ["CUDA_VISIBLE_DEVICES"] = FLAGS.gpu
-dataset = FLAGS.dataset
+dataset = FLAGS.dataset[:-2]
 
 # optimal paramters
 if dataset == 'KGBD':
@@ -1177,12 +1177,12 @@ if FLAGS.mode == 'Train':
 			model, preprocess = longclip.load("./CLIP_checkpoints/longclip-B.pt", device=device)
 			model.eval()
 
-			gait_cycle_desc_list_1 = np.load('./Gait_descriptions/ques_1/' + dataset + '_answer_list_' + name + '.npy',
+			gait_cycle_desc_list_1 = np.load('./Gait_descriptions/P_1/' + dataset + '_answer_list_' + name + '.npy',
 											 allow_pickle=True)
-			gait_cycle_desc_list_2 = np.load('./Gait_descriptions/ques_2/' + dataset + '_answer_list_' + name + '.npy',
+			gait_cycle_desc_list_2 = np.load('./Gait_descriptions/P_2/' + dataset + '_answer_list_' + name + '.npy',
 												 allow_pickle=True)
 
-			gait_cycle_desc_list_3 = np.load('./Gait_descriptions/ques_3/' + dataset + '_answer_list_' + name + '.npy',
+			gait_cycle_desc_list_3 = np.load('./Gait_descriptions/P_3/' + dataset + '_answer_list_' + name + '.npy',
 											 allow_pickle=True)
 			with torch.no_grad(), torch.autocast("cuda"):
 				encode_flag = False
