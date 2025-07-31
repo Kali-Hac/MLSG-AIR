@@ -79,7 +79,10 @@ if FLAGS.mode not in ['Train', 'Eval']:
 	raise Exception('Mode must be Train or Eval.')
 
 os.environ["CUDA_VISIBLE_DEVICES"] = FLAGS.gpu
-dataset = FLAGS.dataset = FLAGS.dataset[:-2]
+if FLAGS.dataset != '3DGait_D3':
+	dataset = FLAGS.dataset = FLAGS.dataset[:-2]
+else:
+	dataset = FLAGS.dataset
 probe = FLAGS.probe
 if probe == 'W':
 	probe = FLAGS.probe = 'Walking'

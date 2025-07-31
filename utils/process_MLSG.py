@@ -100,9 +100,15 @@ def gen_train_data(dataset, split, time_step, nb_nodes, nhood, global_att, batch
 		return f, ff
 
 	if view == '':
-		frames_ps = dataset + '-L/' + str(time_step) + '/'
+		if dataset != '3DGait_D3':
+			frames_ps = dataset + '-L/' + str(time_step) + '/'
+		else:
+			frames_ps = dataset + '/' + str(time_step) + '/'
 	else:
-		frames_ps = dataset + '-L/' + str(time_step) + '/view_' + str(view) + '/'
+		if dataset != '3DGait_D3':
+			frames_ps = dataset + '-L/' + str(time_step) + '/view_' + str(view) + '/'
+		else:
+			frames_ps = dataset + '/' + str(time_step) + '/view_' + str(view) + '/'
 	input_data_x, t_input_data_x = get_data('x', fr=time_step)
 	input_data_y, t_input_data_y = get_data('y', fr=time_step)
 	input_data_z, t_input_data_z = get_data('z', fr=time_step)
