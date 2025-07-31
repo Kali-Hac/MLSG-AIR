@@ -1,8 +1,3 @@
-![Python >=3.5](https://img.shields.io/badge/Python->=3.5-blue.svg)
-![Tensorflow >=1.14.0](https://img.shields.io/badge/Tensorflow->=1.14.0-yellow.svg)
-![Pytorch >=1.1.0](https://img.shields.io/badge/Pytorch->=1.1.0-green.svg)
-![Faiss-gpu >= 1.6.3](https://img.shields.io/badge/Faiss->=1.6.3-orange.svg)
-
 # Multi-Granularity Language-Skeleton Gait Prototype Learning with Adaptive Informative Reweighting for Unsupervised Person Re-Identification
 
 ## Introduction
