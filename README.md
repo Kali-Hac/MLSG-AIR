@@ -37,7 +37,6 @@ Please download the pre-processed datasets and model files while unzipping them 
 
 
 ## Dataset Structure
-```
 After downloading pre-processed datasets, the folder structure of datasets should be as follows:
 ```bash
 Datasets
