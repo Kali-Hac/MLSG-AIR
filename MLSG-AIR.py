@@ -43,7 +43,7 @@ k1, k2 = 20, 6  # parameters to compute feature distance matrix
 
 tf.app.flags.DEFINE_string('save_model', '0', "")  # save best model
 tf.app.flags.DEFINE_string('model_size', '0', "")  # output model size and computational complexity
-tf.app.flags.DEFINE_string('dataset', 'KS20', "Dataset: IAS, KS20, BIWI, KGBD, 3DGait_D3")
+tf.app.flags.DEFINE_string('dataset', 'KS20-L', "Dataset: IAS-L, KS20-L, BIWI-L, KGBD-L, 3DGait_D3")
 tf.app.flags.DEFINE_string('probe', 'probe', "for testing probe")
 tf.app.flags.DEFINE_string('length', '12', "4, 6, 8, 10 or 12")
 tf.app.flags.DEFINE_string('H', '256', "")  # embedding size for skeleton representations
