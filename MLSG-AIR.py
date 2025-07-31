@@ -60,14 +60,10 @@ tf.app.flags.DEFINE_string('k1', '20', "")
 tf.app.flags.DEFINE_string('k2', '6', "")
 tf.app.flags.DEFINE_string('focus', '1', "")
 tf.app.flags.DEFINE_string('deform_part_amount', '1', "")
-tf.app.flags.DEFINE_string('LLM', 'DSV3', "DSR1, DSV3, OpenAI, QWen, Gemini, QWen235")
+tf.app.flags.DEFINE_string('LLM', 'DSV3', "DSR1, DSV3")
 tf.app.flags.DEFINE_string('cnt', '', "")
 # DSV3: DeepSeek-V3
 # DSR1: DeepSeek-R1
-# OpenAI: GPT-4.1
-# QWen: Qwen-35B
-# Gemini: Gemini-2.5-Pro
-# QWen235: Qwen-235B
 
 FLAGS = tf.app.flags.FLAGS
 k1, k2 = int(FLAGS.k1), int(FLAGS.k2)
