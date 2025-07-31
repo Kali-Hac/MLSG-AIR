@@ -72,14 +72,19 @@ k1, k2 = int(FLAGS.k1), int(FLAGS.k2)
 if FLAGS.dataset not in ['IAS-L', 'KGBD-L', 'KS20-L', 'BIWI-L', '3DGait_D3']:
 	raise Exception('Dataset must be IAS-L, KGBD-L, KS20-L, BIWI-L')
 
-if FLAGS.probe not in ['probe', 'Walking', 'Still', 'A', 'B']:
-	raise Exception('Dataset probe must be "A" (for IAS-A), "B" (for IAS-B), "probe" (for KS20, KGBD).')
+if FLAGS.probe not in ['probe', 'W', 'S', 'A', 'B']:
+	raise Exception('Dataset probe must be "A" (for IAS-L (A)), "B" (for IAS-L (B)), "probe" (for KS20-L, KGBD-L).')
 
 if FLAGS.mode not in ['Train', 'Eval']:
 	raise Exception('Mode must be Train or Eval.')
 
 os.environ["CUDA_VISIBLE_DEVICES"] = FLAGS.gpu
-dataset = FLAGS.dataset[:-2]
+dataset = FLAGS.dataset = FLAGS.dataset[:-2]
+probe = FLAGS.probe
+if probe == 'W':
+	probe = FLAGS.probe = 'Walking'
+elif probe == 'S':
+	probe = FLAGS.probe = 'Still'
 
 # optimal paramters
 if dataset == 'KGBD':
@@ -110,7 +115,7 @@ eps = float(FLAGS.eps)
 min_samples = int(FLAGS.min_samples)
 
 time_step = int(FLAGS.length)
-probe = FLAGS.probe
+
 patience = int(FLAGS.patience)
 batch_size = int(FLAGS.batch_size)
 
@@ -146,13 +151,15 @@ if dataset == 'KS20' or dataset == '3DGait_D3':
 
 print('----- Model hyperparams -----')
 
-print('batch_size: ' + str(batch_size))
-# print('M: ' + FLAGS.M)
+# print('batch_size: ' + str(batch_size))
+
 print('H: ' + FLAGS.H)
+print('Lambda: ' + FLAGS.fuse_lambda)
+print('LLM: ' + FLAGS.LLM)
 print('eps: ' + FLAGS.eps)
 print('min_samples: ' + FLAGS.min_samples)
 print('seqence_length: ' + str(time_step))
-print('patience: ' + FLAGS.patience)
+print('lr: ' + FLAGS.lr)
 print('Mode: ' + FLAGS.mode)
 
 if FLAGS.mode == 'Train':
@@ -2039,10 +2046,15 @@ elif FLAGS.mode == 'Eval':
 
 print('End')
 print('----- Model hyperparams -----')
-print('batch_size: ' + str(batch_size))
-print('seqence_length: ' + str(time_step))
-print('patience: ' + FLAGS.patience)
+print('H: ' + FLAGS.H)
+print('Lambda: ' + FLAGS.fuse_lambda)
 print('LLM: ' + FLAGS.LLM)
+print('eps: ' + FLAGS.eps)
+print('min_samples: ' + FLAGS.min_samples)
+print('seqence_length: ' + str(time_step))
+print('lr: ' + FLAGS.lr)
+print('Mode: ' + FLAGS.mode)
+
 
 if FLAGS.mode == 'Train':
 	print('----- Dataset Information  -----')
