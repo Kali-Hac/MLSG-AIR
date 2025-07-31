@@ -54,7 +54,7 @@ MLSG-AIR
     ├── D_2
     └── D_3
 ```
-You can access and download key files here: "[**CLIP_checkpoints/**](https://pan.baidu.com/s/1RHcSVRFo9zIQmZ96c_FkfQ?pwd=ipgc)", [**Datasets/**](https://pan.baidu.com/s/1VZRZW0rEj0IsMNNERnUiKA?pwd=d9n4), [**Gait_desriptions/**](https://pan.baidu.com/s/1jlme4-iKR_0Q4-166iyW8g?pwd=h7v7).
+You can access and download key files here: [**CLIP_checkpoints/**](https://pan.baidu.com/s/1RHcSVRFo9zIQmZ96c_FkfQ?pwd=ipgc), [**Datasets/**](https://pan.baidu.com/s/1VZRZW0rEj0IsMNNERnUiKA?pwd=d9n4), [**Gait_desriptions/**](https://pan.baidu.com/s/1jlme4-iKR_0Q4-166iyW8g?pwd=h7v7).
 
 After downloading pre-processed datasets (including two datasets requiring licences), the complete folder structure of datasets should be as follows:
 ```bash
