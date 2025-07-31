@@ -29,7 +29,7 @@ conda install scikit-learn
 ```
 
 ## Datasets and Models
-We provide three already **pre-processed datasets** (IAS-Lab, BIWI, KGBD) with various sequence lengths (**f=10/12/14/16**) [**here (pwd: xxxx)**](https://pan.baidu.com/s/1R7CEsyMJsEnZGFLqwvchBg) and the **pre-trained models** [**here (pwd: xxxx)**](https://pan.baidu.com/s/1ZjF19Ezf3857rYv8PbmHRg). Since we report the average performance of our approach on all datasets, here the provided models may produce better results than the paper. <br/>
+We provide three already **pre-processed datasets** (IAS, BIWI, KGBD) with various sequence lengths (**f=10/12/14/16**) [**here (pwd: ugii)**](https://pan.baidu.com/s/1aaU7mR3tF2NS5tVajOli1g) and the **pre-trained models** [**here (pwd: xxxx)**](https://pan.baidu.com/s/1ZjF19Ezf3857rYv8PbmHRg). Since we report the average performance of our approach on all datasets, here the provided models may produce better results than the paper. <br/>
 
 Please download the pre-processed datasets and model files while unzipping them to ``Datasets/`` and ``ReID_Models/`` folders in the current directory. <br/>
 
