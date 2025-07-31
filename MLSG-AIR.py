@@ -804,7 +804,7 @@ if FLAGS.mode == 'Train':
 
 			optimizer = tf.train.AdamOptimizer(learning_rate=float(FLAGS.lr))
 
-			AL_SPC_loss = AugSP_loss * (1 - float(FLAGS.fuse_lambda)) + CycLP_loss * float(FLAGS.fuse_lambda)
+			AL_SPC_loss = AugSP_loss * float(FLAGS.fuse_lambda) + CycLP_loss * (1 - float(FLAGS.fuse_lambda))
 
 			train_op = optimizer.minimize(AL_SPC_loss)
 
