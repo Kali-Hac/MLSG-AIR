@@ -136,7 +136,7 @@ pre_dir = 'ReID_Models/'
 change = '_MLSG-AIR_Formal' + FLAGS.cnt
 
 # [directory] = [pre_dir] + [dataset] + '/' + [probe] + [change] + '/' + 'best.ckpt'
-# e.g., ReID_Models/BIWI/Walking_Hi-MPC/best.ckpt
+# e.g., ReID_Models/BIWI/Walking_MLSG-AIR_Formal/best.ckpt
 
 if FLAGS.probe_type != '':
 	change += '_CME'
@@ -790,21 +790,21 @@ if FLAGS.mode == 'Train':
 				np.sqrt(H), pseudo_lab_J, seq_ftr_frames, seq_cluster_ftr_J, pseudo_lab_P, seq_ftr_P_frames,
 				seq_cluster_ftr_P, pseudo_lab_B, seq_ftr_B_frames, seq_cluster_ftr_B)
 
-			J_align_loss, P_align_loss, B_align_loss, _, _, _ = CycLP_AIR(
+			J_CycLP_loss, P_CycLP_loss, B_CycLP_loss, _, _, _ = CycLP_AIR(
 				np.sqrt(H), seq_id_lab, seq_ftr_frames, text_features, seq_id_lab, seq_ftr_P_frames,
 				text_features, seq_id_lab, seq_ftr_B_frames, text_features)
 
-			align_loss = (J_align_loss + P_align_loss + B_align_loss) / 3
+			CycLP_loss = (J_CycLP_loss + P_CycLP_loss + B_CycLP_loss) / 3
 
-			Hi_MPC_loss = (loss_J + loss_P + loss_B) / 3
+			AugSP_loss = (loss_J + loss_P + loss_B) / 3
 
-			Hi_MPC_loss = ((loss_J) + (loss_P + loss_P_by_J) / 2 + (loss_B + loss_B_by_J) / 2) / 3
+			AugSP_loss = ((loss_J) + (loss_P + loss_P_by_J) / 2 + (loss_B + loss_B_by_J) / 2) / 3
 
 			seq_ftr_int = tf.concat([W_att_int_ave, W_att_int_P_ave, W_att_int_B_ave], axis=-1)
 
 			optimizer = tf.train.AdamOptimizer(learning_rate=float(FLAGS.lr))
 
-			AL_SPC_loss = Hi_MPC_loss * (1 - float(FLAGS.fuse_lambda)) + align_loss * float(FLAGS.fuse_lambda)
+			AL_SPC_loss = AugSP_loss * (1 - float(FLAGS.fuse_lambda)) + CycLP_loss * float(FLAGS.fuse_lambda)
 
 			train_op = optimizer.minimize(AL_SPC_loss)
 
@@ -1295,7 +1295,7 @@ if FLAGS.mode == 'Train':
 			top_5s = []
 			top_10s = []
 			mAPs = []
-			Hi_MPC_losses = []
+			AugSP_losses = []
 			mACT = []
 			mRCL = []
 			AL_SPC_losses = []
@@ -1521,7 +1521,7 @@ if FLAGS.mode == 'Train':
 				batch_uni_loss_clu_J = []
 				batch_uni_loss_clu_P = []
 				batch_uni_loss_clu_B = []
-				batch_Hi_MPC_loss = []
+				batch_AugSP_loss = []
 				batch_CycLP_loss = []
 				batch_AL_SPC_loss = []
 
@@ -1551,7 +1551,7 @@ if FLAGS.mode == 'Train':
 						uni_loss_clu_P, uni_loss_clu_B = 0, 0, 0, 0, 0, 0
 					loss_CycLP, loss_AL_SPC = 0, 0
 					_, loss, loss_J_, loss_P_, loss_B_, Seq_features = sess.run(
-						[train_op, Hi_MPC_loss, loss_J, loss_P, loss_B, seq_ftr],
+						[train_op, AugSP_loss, loss_J, loss_P, loss_B, seq_ftr],
 						feed_dict={
 							J_in: X_input_J,
 							P_in: X_input_P,
@@ -1571,7 +1571,7 @@ if FLAGS.mode == 'Train':
 					batch_uni_loss_clu_J.append(uni_loss_clu_J)
 					batch_uni_loss_clu_P.append(uni_loss_clu_P)
 					batch_uni_loss_clu_B.append(uni_loss_clu_B)
-					batch_Hi_MPC_loss.append(loss)
+					batch_AugSP_loss.append(loss)
 					batch_CycLP_loss.append(loss_CycLP)
 					batch_AL_SPC_loss.append(loss_AL_SPC)
 
@@ -1602,7 +1602,7 @@ if FLAGS.mode == 'Train':
 					seq_id_input = seq_ids_train_new[-batch_size:]
 
 					_, loss, loss_J_, loss_P_, loss_B_, Seq_features = sess.run(
-						[train_op, Hi_MPC_loss, loss_J, loss_P, loss_B, seq_ftr],
+						[train_op, AugSP_loss, loss_J, loss_P, loss_B, seq_ftr],
 						feed_dict={
 							J_in: X_input_J,
 							P_in: X_input_P,
@@ -1616,7 +1616,7 @@ if FLAGS.mode == 'Train':
 							seq_id_lab: seq_id_input,
 							text_features: y_text_features})
 					Seq_features = torch.from_numpy(Seq_features)
-					batch_Hi_MPC_loss.append(loss)
+					batch_AugSP_loss.append(loss)
 
 					print(
 						'[%s] Last Batch num: %d | Loss: %.3f | J/C/L Cluser num: %d, %d, %d  | J/C/L Loss: %.3f, %.3f, %.3f ' %
