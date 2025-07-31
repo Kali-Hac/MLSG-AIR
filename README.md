@@ -100,7 +100,7 @@ python MLSG-AIR.py --dataset KS20-L --probe probe
 
 # Default options: --dataset KS20-L --probe probe --length 12  --gpu 0
 # --dataset [IAS-L, KS20-L, BIWI-L, KGBD-L]
-# --probe ['probe' (the only probe for KS20 or KGBD), 'A' (for IAS-A probe), 'B' (for IAS-B probe), 'Walking' (for BIWI-Walking probe), 'Still' (for BIWI-Still probe)] 
+# --probe ['probe' (the probe for KS20-L or KGBD-L), 'A' (for IAS-L (A) probe), 'B' (for IAS-L (B) probe), 'W' (for BIWI-L (W) probe), 'S' (for BIWI-L (S) probe)] 
 # --length [10, 12, 14, 16] 
 # --(H, fusion_lambda, eps, min_samples, lr, etc.) with default settings for each dataset
 # --mode [Train (for training), Eval (for testing)]
