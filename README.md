@@ -31,7 +31,7 @@ conda install scikit-learn
 ## Datasets
 We provide three already **pre-processed datasets** (IAS, BIWI, KGBD) with various sequence lengths (**f=10/12/14/16**) at this [**Link (pwd: ugii)**](https://pan.baidu.com/s/1aaU7mR3tF2NS5tVajOli1g) <br/>
 
-Please download the pre-processed datasets and model files while unzipping them to ``Datasets/`` and ``ReID_Models/`` folders in the current directory. <br/>
+Please download the pre-processed datasets into the current directory. <br/>
 
 **Note**: The access to the Vislab Multi-view KS20 dataset and RGB-estimated 3D gait dataset (3DGait) are available upon request. If you have signed the license agreement and been granted the right to use them, please email us with the signed agreement and we will share the complete pre-processed KS20 and 3DGait data. The original datasets can be downloaded here: [IAS-Lab](http://robotics.dei.unipd.it/reid/index.php/downloads), [BIWI](http://robotics.dei.unipd.it/reid/index.php/downloads), [KGBD](https://www.researchgate.net/publication/275023745_Kinect_Gait_Biometry_Dataset_-_data_from_164_individuals_walking_in_front_of_a_X-Box_360_Kinect_Sensor), [KS20](http://vislab.isr.ist.utl.pt/datasets/#ks20), [3DGait](https://github.com/lisqzqng/Video-based-gait-analysis-for-dementia?tab=readme-ov-file). 
 
