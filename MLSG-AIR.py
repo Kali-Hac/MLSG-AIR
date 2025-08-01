@@ -1419,21 +1419,21 @@ if FLAGS.mode == 'Train':
 					top_10_max_B = top_10_B
 
 				if epoch > 0:
-					print(
-						'[Fine-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f)' % (
-							FLAGS.dataset, FLAGS.probe,
-							top_1, max_acc_2, top_5, top_5_max, top_10, top_10_max, mAP, max_acc_1,))
-
-					print(
-						'[Medium-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f) ' % (
-							FLAGS.dataset, FLAGS.probe,
-							top_1_P, max_acc_2_P, top_5_P, top_5_max_P, top_10_P, top_10_max_P, mAP_P,
-							max_acc_1_P,))
-					print(
-						'[Coarse-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f) ' % (
-							FLAGS.dataset, FLAGS.probe,
-							top_1_B, max_acc_2_B, top_5_B, top_5_max_B, top_10_B, top_10_max_B, mAP_B,
-							max_acc_1_B,))
+					# print(
+					# 	'[Fine-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f)' % (
+					# 		FLAGS.dataset, FLAGS.probe,
+					# 		top_1, max_acc_2, top_5, top_5_max, top_10, top_10_max, mAP, max_acc_1,))
+					# 
+					# print(
+					# 	'[Medium-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f) ' % (
+					# 		FLAGS.dataset, FLAGS.probe,
+					# 		top_1_P, max_acc_2_P, top_5_P, top_5_max_P, top_10_P, top_10_max_P, mAP_P,
+					# 		max_acc_1_P,))
+					# print(
+					# 	'[Coarse-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f) ' % (
+					# 		FLAGS.dataset, FLAGS.probe,
+					# 		top_1_B, max_acc_2_B, top_5_B, top_5_max_B, top_10_B, top_10_max_B, mAP_B,
+					# 		max_acc_1_B,))
 					print(
 						'[Multi-Granularity] %s - %s | Top-1: %.4f (%.4f) | Top-5: %.4f (%.4f) | Top-10: %.4f (%.4f) | mAP: %.4f (%.4f) ' % (
 							FLAGS.dataset, FLAGS.probe,
@@ -2018,19 +2018,19 @@ elif FLAGS.mode == 'Eval':
 		mAP_int, top_1_int, top_5_int, top_10_int, mAP, top_1, top_5, top_10, mAP_P, top_1_P, top_5_P, top_10_P, \
 		mAP_B, top_1_B, top_5_B, top_10_B, = evaluation()
 
-		print(
-			'[Fine-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
-				FLAGS.dataset, FLAGS.probe,
-				top_1, top_5, top_10, mAP))
-
-		print(
-			'[Medium-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
-				FLAGS.dataset, FLAGS.probe,
-				top_1_P, top_5_P, top_10_P, mAP_P))
-		print(
-			'[Coarse-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
-				FLAGS.dataset, FLAGS.probe,
-				top_1_B, top_5_B, top_10_B, mAP_B))
+		# print(
+		# 	'[Fine-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
+		# 		FLAGS.dataset, FLAGS.probe,
+		# 		top_1, top_5, top_10, mAP))
+		#
+		# print(
+		# 	'[Medium-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
+		# 		FLAGS.dataset, FLAGS.probe,
+		# 		top_1_P, top_5_P, top_10_P, mAP_P))
+		# print(
+		# 	'[Coarse-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f' % (
+		# 		FLAGS.dataset, FLAGS.probe,
+		# 		top_1_B, top_5_B, top_10_B, mAP_B))
 		print(
 			'[Multi-Granularity] %s - %s | Top-1: %.4f | Top-5: %.4f | Top-10: %.4f | mAP: %.4f ' % (
 				FLAGS.dataset, FLAGS.probe,
