@@ -93,7 +93,7 @@ To (1) extract 3D skeleton sequences of length **f=6/10/12/14/16** from original
 **Note**: 
 - The API keys of different LLM platforms in the script should be correctly set before running.
 - If you hope to preprocess manually (or *you can get the [already preprocessed data](https://pan.baidu.com/s/1VZRZW0rEj0IsMNNERnUiKA?pwd=d9n4)*), please first download and unzip the original datasets to the current directory with the above folder structure. The KS20 data need first transforming ".mat" to ".txt".
-- If you are interested in the complete preprocessing of KS20, please contact us and we will share. We recommend to directly download the preprocessed data [**here (pwd: 7je2)**](https://pan.baidu.com/s/1R7CEsyMJsEnZGFLqwvchBg).
+- If you are interested in the complete preprocessing of KS20, please contact us and we will share. We recommend to directly download the preprocessed data.
 
 ## Model Usage
 
