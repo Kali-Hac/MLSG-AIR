@@ -91,7 +91,7 @@ Datasets
 To (1) extract 3D skeleton sequences of length **f=6/10/12/14/16** from original datasets, (2) extract gait cycles from skeleton sequences, (3) leverage different LLMs to generate linguistic gait-cycle descriptions,  and (4) process them in a unified format (``.npy``) for the model inputs, please run the script ``Dataset_GC_Preprocess.py``.
 
 **Note**: 
-- The API keys of different LLM platforms in the script should be correctly set before running.
+- The API keys for different LLM platforms in the script should be correctly set before running.
 - If you hope to preprocess manually (or *you can get the [already preprocessed data](https://pan.baidu.com/s/1VZRZW0rEj0IsMNNERnUiKA?pwd=d9n4)*), please first download and unzip the original datasets to the current directory with the above folder structure. The KS20 data need first transforming ".mat" to ".txt".
 - If you are interested in the complete preprocessing of KS20, please contact us and we will share. We recommend to directly download the preprocessed data.
 
