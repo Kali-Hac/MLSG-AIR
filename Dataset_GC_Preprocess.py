@@ -67,6 +67,145 @@ def extract_cycle(left_foot, right_foot):
 	return cycle_arr
 
 
+def cal_features_ave(X, Y, Z):
+	f = []
+	# 2014
+	for i in range(X.shape[0]):
+		ave_f = []
+		eights = []
+		nines = []
+		for j in range(X.shape[1]):
+			sub_f = []
+			# head height
+			h_1 = (2 * Y[i, j, 3] - Y[i, j, 15] - Y[i, j, 19]) / 2
+			# neck height
+			h_2 = (2 * Y[i, j, 2] - Y[i, j, 15] - Y[i, j, 19]) / 2
+			sub_f.append(h_1)
+			sub_f.append(h_2)
+			for a, b in [[4, 2], [8, 2], [1, 8], [8, 10], [4, 6], [16, 17], [13, 12], [2, 1], [16, 12]]:
+				sub_f.append(np.sqrt((X[i, j, a] - X[i, j, b]) ** 2 + (Y[i, j, a] - Y[i, j, b]) ** 2 + (
+							Z[i, j, a] - Z[i, j, b]) ** 2))
+			eights.append(np.sqrt((X[i, j, 16] - X[i, j, 17]) ** 2 + (Y[i, j, 16] - Y[i, j, 17]) ** 2 + (
+						Z[i, j, 16] - Z[i, j, 17]) ** 2))
+			nines.append(np.sqrt((X[i, j, 13] - X[i, j, 12]) ** 2 + (Y[i, j, 13] - Y[i, j, 12]) ** 2 + (
+						Z[i, j, 13] - Z[i, j, 12]) ** 2))
+			ratio_1 = np.sqrt(
+				(X[i, j, 2] - X[i, j, 1]) ** 2 + (Y[i, j, 2] - Y[i, j, 1]) ** 2 + (Z[i, j, 2] - Z[i, j, 1]) ** 2) / \
+					  max(np.sqrt((X[i, j, 16] - X[i, j, 17]) ** 2 + (Y[i, j, 16] - Y[i, j, 17]) ** 2 + (
+								  Z[i, j, 16] - Z[i, j, 17]) ** 2), 0.1)
+			ratio_2 = np.sqrt(
+				(X[i, j, 2] - X[i, j, 1]) ** 2 + (Y[i, j, 2] - Y[i, j, 1]) ** 2 + (Z[i, j, 2] - Z[i, j, 1]) ** 2) / \
+					  max(np.sqrt((X[i, j, 13] - X[i, j, 12]) ** 2 + (Y[i, j, 13] - Y[i, j, 12]) ** 2 + (
+								  Z[i, j, 13] - Z[i, j, 12]) ** 2), 0.1)
+			sub_f.append(ratio_1)
+			sub_f.append(ratio_2)
+			ave_f.append(sub_f)
+		ave_f = np.array(ave_f)
+		# print (ave_f.shape)
+		ave_f = np.mean(ave_f, axis=0)
+		# print(ave_f.shape)
+		# exit(1)
+		ave_f = ave_f.tolist()
+		f.append(ave_f)
+
+	# 2019
+	ff = []
+	for i in range(X.shape[0]):
+		ave_f = []
+		for j in range(X.shape[1]):
+			sub_ff = []
+			for a, b in [[3, 2], [1, 2], [1, 0], [8, 2], [8, 9], [9, 10], [2, 4], [4, 5], [5, 6],
+						 [16, 0], [16, 17], [17, 19], [12, 0], [12, 13], [13, 15]]:
+				sub_ff.append(np.sqrt((X[i, j, a] - X[i, j, b]) ** 2 + (Y[i, j, a] - Y[i, j, b]) ** 2 + (
+							Z[i, j, a] - Z[i, j, b]) ** 2))
+			h = h_1 = (2 * Y[i, j, 3] - Y[i, j, 15] - Y[i, j, 19]) / 2
+			sub_ff.append(h)
+			ave_f.append(sub_ff)
+		ave_f = np.array(ave_f)
+		ave_f = np.mean(ave_f, axis=0)
+		ave_f = ave_f.tolist()
+		ff.append(ave_f)
+	f = np.array(f)
+	ff = np.array(ff)
+	# print(f.shape)
+	# print(ff.shape)
+	# exit()
+	return f, ff
+
+# PoseGait
+def cal_4_features(X, Y, Z):
+	# Kinect 1: J=20
+	f_joints = [3, 2, 8, 9, 10, 4, 5, 6, 16, 17, 18, 12, 13, 14]
+	# Kinect 2: J=25
+	# f_joints = [3, 2, 8, 9, 10, 4, 5, 6, 16, 17, 18, 12, 13, 14]
+	X = X[:, f_joints]
+	Y = Y[:, f_joints]
+	Z = Z[:, f_joints]
+	n_X = np.reshape(X, [X.shape[0], 14, 1])
+	n_Y = np.reshape(Y, [Y.shape[0], 14, 1])
+	n_Z = np.reshape(Z, [Z.shape[0], 14, 1])
+	f_f = np.concatenate((n_X, n_Y, n_Z), axis=-1)
+	f_f = np.reshape(f_f, [-1, 42])
+	# print(X.shape, Y.shape, Z.shape)
+	# print(f_f.shape)
+	# print(f_f[:3])
+	s_f = []
+	t_f = []
+	ff_f = []
+	for i in range(X.shape[0]):
+		sub_s_f = []
+		sub_t_f = []
+		for a, b in [[1, 0], [1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [1, 8], [8, 9],
+					 [9, 10], [1, 11], [11, 12], [12, 13]]:
+			if Z[i, a] == Z[i, b]:
+				alpha = np.pi / 2
+			else:
+				alpha = np.arctan((X[i, a] - X[i, b]) / (Z[i, a] - Z[i, b]))
+			if Z[i, a] == Z[i, b] and X[i, a] == X[i, b]:
+				beta = np.pi / 2
+			else:
+				beta = np.arctan((Y[i, a] - Y[i, b]) / (np.sqrt((Z[i, a] - Z[i, b]) ** 2 + (X[i, a] - X[i, b]) ** 2)))
+			sub_s_f.append(alpha)
+			sub_s_f.append(beta)
+			sub_t_f.append(np.sqrt((X[i, a] - X[i, b]) ** 2 + (Y[i, a] - Y[i, b]) ** 2 + (Z[i, a] - Z[i, b]) ** 2))
+		s_f.append(sub_s_f)
+		t_f.append(sub_t_f)
+	f_f = f_f.reshape([1, -1, 42])
+	for i in range(f_f.shape[0]):
+		sub_ff_f = []
+		for j in range(f_f.shape[1]):
+			if j == 0:
+				sub_ff_f.append([0] * 42)
+			else:
+				temp = (f_f[i, j, :] - f_f[i, j - 1, :]).tolist()
+				sub_ff_f.append(temp)
+		# print(sub_ff_f)
+		ff_f.append(sub_ff_f)
+	s_f = np.array(s_f)
+	t_f = np.array(t_f)
+	ff_f = np.array(ff_f)
+	# print(f_f.shape)
+	# print(s_f.shape)
+	# print(t_f.shape)
+	# print(ff_f.shape)
+	f_f = np.reshape(f_f, [-1, f_f.shape[2]])
+	s_f = np.reshape(s_f, [-1, s_f.shape[1]])
+	t_f = np.reshape(t_f, [-1, t_f.shape[1]])
+	ff_f = np.reshape(ff_f, [-1, ff_f.shape[2]])
+	# 42
+	# print(f_f.shape)
+	# 26
+	# print(s_f.shape)
+	# 13
+	# print(t_f.shape)
+	# 42
+	# print(ff_f.shape)
+	final_f = np.concatenate((f_f, s_f, t_f, ff_f), axis=-1)
+	ST_f = np.concatenate((s_f, t_f, ff_f), axis=-1)
+	# print(final_f.shape)
+	return f_f, s_f, t_f, ff_f, final_f, ST_f
+
+
 def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 	global overlap, time_steps, client
 	try:
@@ -85,6 +224,7 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 	X = []
 	Y = []
 	Z = []
+	training_views = []
 	label_gallery = []
 	X_gallery = []
 	Y_gallery = []
@@ -94,12 +234,20 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 	Y_probe = []
 	Z_probe = []
 	views = ['frontal', 'left_diagonal', 'left_lateral', 'right_diagonal', 'right_lateral']
+	view_angles = [90, 30, 0, 130, 180]
 	settings = ['gc1', 'gc2', 'gc3']
+	# bodies = ['1','2','3','4','7','8','9','11','12','13',
+	#          '14','15','16', '17', '19', '20', '21', '22', '23', '24']
+	# corresponeding testing views
 	gallery_views = []
 	probe_views = []
 	skeleton_num = 0
+	# Take turns
 	turns_cnt = 0
 	for i in range(20):
+		# gallery_num, probe_num = np.random.choice(3, 2, replace=False)
+		# random_num = np.random.randint(0, 3)
+		# test_views.append(settings[random_num])
 		gallery_num, probe_num = turns_cnt % 3, (turns_cnt + 1) % 3
 		gallery_views.append(settings[gallery_num])
 		probe_views.append(settings[probe_num])
@@ -108,7 +256,12 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 		p_dir = os.listdir(a + view)
 		current_num = -1
 		p_dir = sorted(p_dir)
+		# print(p_dir)
+		# exit()
 		for p in p_dir:
+			# print(p)
+			# if 'ren.py' in p:
+			# 	continue
 			p_num = int(p.split('_')[1].split('body')[1])
 			if 1 <= p_num <= 4:
 				p_num -= 1
@@ -120,6 +273,10 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 				p_num -= 5
 			print('Process ID: %d | Gallery Seq: %s | Probe Seq: %s | Train Seq: Others' % (p_num, gallery_views[current_num], probe_views[current_num]))
 			current_setting = p.split('_')[0]
+			# 6 not in train or probe
+			# if p_num == 6:
+			# 	print()
+			# 	print(current_setting)
 			if current_num != p_num:
 				# print(current_num, p_num, current_setting)
 				if current_num != -1:
@@ -136,10 +293,13 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 						Z_probe.append(z)
 						label_probe.append(current_num)
 					else:
+						# print('train', current_setting)
 						X.append(x)
 						Y.append(y)
 						Z.append(z)
+						# print(current_num)
 						label.append(current_num)
+						training_views.append(view_angles[view_ind])
 				current_num = p_num
 				x = []
 				y = []
@@ -162,17 +322,25 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 			x.append(x_t)
 			y.append(y_t)
 			z.append(z_t)
+	# print(skeleton_num)
+	# exit(1)
 	def get_npy_data(save_dir, X, Y ,Z, label, type):
 		print('Process %s data' % type)
 		x_source = []
 		y_source = []
 		z_source = []
+		# x_target = []
+		# y_target = []
+		# z_target = []
 		frames_cnt = 0
 		ids = {}
 		frame_id = []
 		seq_ids = []
 		for s in range(0, time_steps):
 			for index, xx_row in enumerate(X):
+				# for frame in x_row:
+				# 	for i in range(1, 25):
+				# 		frame[i] -= frame[0]
 				x_row = copy.deepcopy(xx_row[s:])
 				if type=='Train':
 					t = [x_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
@@ -190,10 +358,18 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 					seq_ids.extend([index for i in range(len(t))])
 				frame_id.extend([person for i in range(len(t))])
 				frames_cnt += len(t)
+				# rev_t = copy.deepcopy(t)
+				# for k in rev_t:
+				# 	k.reverse()
 				if len(t) > 0:
 					t = sum(t, [])
 					x_source.extend(t)
+				# 	rev_t = sum(rev_t, [])
+				# 	x_target.extend(rev_t)
 			for index, yy_row in enumerate(Y):
+				# for frame in y_row:
+				# 	for i in range(1, 25):
+				# 		frame[i] -= frame[0]
 				y_row = yy_row[s:]
 				if type == 'Train':
 					t = [y_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
@@ -203,10 +379,18 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 					     range(len(y_row) // overlap)]
 				else:
 					continue
+				# rev_t = copy.deepcopy(t)
+				# for k in rev_t:
+				# 	k.reverse()
 				if len(t) > 0:
 					t = sum(t, [])
 					y_source.extend(t)
+				# 	rev_t = sum(rev_t, [])
+				# 	y_target.extend(rev_t)
 			for index, zz_row in enumerate(Z):
+				# for frame in z_row:
+				# 	for i in range(1, 25):
+				# 		frame[i] -= frame[0]
 				z_row = zz_row[s:]
 				if type == 'Train':
 					t = [z_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
@@ -216,21 +400,48 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 					     range(len(z_row) // overlap)]
 				else:
 					continue
+				# rev_t = copy.deepcopy(t)
+				# for k in rev_t:
+				# 	k.reverse()
 				if len(t) > 0:
 					t = sum(t, [])
 					z_source.extend(t)
+				# 	rev_t = sum(rev_t, [])
+				# 	z_target.extend(rev_t)
 		x_source = np.array(x_source)
 		y_source = np.array(y_source)
 		z_source = np.array(z_source)
+		# x_target = np.array(x_target)
+		# y_target = np.array(y_target)
+		# z_target = np.array(z_target)
+		# x_data -= x_data[:, 0]
+		# y_data -= y_data[:, 0]
+		# z_data -= z_data[:, 0]
+		# assert len(x) == len(y) and len(y) == len(z)
+		# for i in range(0, 20):
+		# 	if i not in ids.keys():
+		# 		print('lack: ', type, i)
 		if type == 'Train':
 			save_dir += 'train_npy_data/'
 			try:
 				os.mkdir(save_dir)
 			except:
 				pass
+			# permutation = np.random.permutation(x_source.shape[0])
+			# x_source = x_source[permutation,]
+			# y_source = y_source[permutation,]
+			# z_source = z_source[permutation,]
+			# x_target = x_target[permutation,]
+			# y_target = y_target[permutation,]
+			# z_target = z_target[permutation,]
+			# ids = ids[permutation,]
+			# frame_id = frame_id[permutation,]
 			np.save(save_dir + 'source_x_KS20_' + str(fr) + '.npy', x_source)
 			np.save(save_dir + 'source_y_KS20_' + str(fr) + '.npy', y_source)
 			np.save(save_dir + 'source_z_KS20_' + str(fr) + '.npy', z_source)
+			# np.save(save_dir + 'target_x_IAS_' + str(fr) + '.npy', x_target)
+			# np.save(save_dir + 'target_y_IAS_' + str(fr) + '.npy', y_target)
+			# np.save(save_dir + 'target_z_IAS_' + str(fr) + '.npy', z_target)
 			np.save(save_dir + 'ids_KS20_' + str(fr) + '.npy', ids)
 			np.save(save_dir + 'frame_id_KS20_' + str(fr) + '.npy', frame_id)
 			np.save(save_dir + 'seq_id_KS20_' + str(fr) + '.npy', seq_ids)
@@ -246,17 +457,35 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 				os.mkdir(save_dir)
 			except:
 				pass
+			# permutation = np.random.permutation(x_source.shape[0])
+			# x_source = x_source[permutation,]
+			# y_source = y_source[permutation,]
+			# z_source = z_source[permutation,]
+			# x_target = x_target[permutation,]
+			# y_target = y_target[permutation,]
+			# z_target = z_target[permutation,]
+			# ids = ids[permutation,]
+			# frame_id = frame_id[permutation,]
 			np.save(save_dir + 't_source_x_KS20_' + str(fr) + '.npy', x_source)
 			np.save(save_dir + 't_source_y_KS20_' + str(fr) + '.npy', y_source)
 			np.save(save_dir + 't_source_z_KS20_' + str(fr) + '.npy', z_source)
+			# np.save(save_dir + 't_target_x_IAS-A_' + str(fr) + '.npy', x_target)
+			# np.save(save_dir + 't_target_y_IAS-A_' + str(fr) + '.npy', y_target)
+			# np.save(save_dir + 't_target_z_IAS-A_' + str(fr) + '.npy', z_target)
 			np.save(save_dir + 'ids_KS20_' + str(fr) + '.npy', ids)
 			np.save(save_dir + 'frame_id_KS20_' + str(fr) + '.npy', frame_id)
 			np.save(save_dir + 'seq_id_KS20_' + str(fr) + '.npy', seq_ids)
 			print(x_source.shape, y_source.shape, z_source.shape, len(ids), len(frame_id), len(seq_ids))
+			# print(seq_ids)
+	# print(label)
+	# exit()
 
 	get_npy_data(save_dir, X, Y, Z, label, type='Train')
 	get_npy_data(save_dir, X_gallery, Y_gallery, Z_gallery, label_gallery, type='gallery')
 	get_npy_data(save_dir, X_probe, Y_probe, Z_probe, label_probe, type='probe')
+	# print(np.array(X).shape, np.array(label).shape)
+	#
+	# exit()
 
 
 
@@ -269,52 +498,67 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 	elif type == 'Qwen/Qwen3-235B-A22B':
 		name = 'Qwen3-235B'
 	elif type == 'gpt-4.1':
-		client = OpenAI(api_key="xxx")
+		client = OpenAI(api_key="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")
 		name = type
 	elif type == 'Gemini-2.5-pro':
+		# 'AIzaSyCIQvsFSgupGlpmz14aU-cikqfzXdHOnwk'
 		name = 'gemini-2.5-pro-preview-03-25'
 		from google import genai
 
-		client = genai.Client(api_key="xxx")
+		client = genai.Client(api_key="AIzaSyCIQvsFSgupGlpmz14aU-cikqfzXdHOnwk")
+		# response = client.models.generate_content(
+		# 	model="gemini-2.0-flash", contents="Explain how AI works in a few words"
+		# )
+		# print(response.text)
 
+
+	# query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
+	#         "I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
+	#         "'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
+	#         "'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
+	#         "\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please 1. shortly summarize the key gait attributes based on these positions, " \
+	#         "2. describe in very short how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle, " \
+	#         "3. separate the gait into three phases (i.e., start, middle, end), and describe in very short how a person does such gait." \
+	# 		" \n\n"
 	if question_num == 1:
 		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
 		        "I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
 		        "'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
 		        "'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
-		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please shortly summarize the key gait attributes based on these positions." \
+		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately, and also provide SEVEN manually computed skeleton/gait attributes (ground-truth attributes) as follows. "\
+				 " Please shortly summarize the key gait attributes based on these positions." \
 				" \n\n"
 	elif question_num == 2:
 		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
 		        "I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
 		        "'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
 		        "'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
-		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-		        "describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
+		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately, and also provide SEVEN manually computed skeleton/gait attributes (ground-truth attributes) as follows. "\
+				 "Please describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
 				" \n\n"
 	elif question_num == 22:
 		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
 		        "I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
 		        "'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
 		        "'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
-		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-		        "describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
+		        "\n\nI will give X, Y, Z positions (frame number * joint number) separately, and also provide SEVEN manually computed skeleton/gait attributes (ground-truth attributes) as follows. "\
+				 " Please describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
 				" \n\n"
 	elif question_num == 3:
 		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
 				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
 				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
 				"'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
+				"\n\nI will give X, Y, Z positions (frame number * joint number) separately, and also provide SEVEN manually computed skeleton/gait attributes (ground-truth attributes) as follows. "\
+				 "Please separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
 				" \n\n"
 	elif question_num == 33:
 		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
 				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
 				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
 				"'RightAnkle 18', 'RightFoot 19', 'SpineShoulder 20', 'LeftHandTip 21', 'LeftThumb 22', 'RightHandTip 23', 'RightThumb 24' " \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
+				"\n\nI will give X, Y, Z positions (frame number * joint number) separately, and also provide SEVEN manually computed skeleton/gait attributes (ground-truth attributes) as follows.  "\
+				 "Please separate the gait into three phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
 				" \n\n"
 
 
@@ -333,28 +577,247 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 			person_gait_sets_answer[label[index]] = []
 			person_gait_sets_reasoning[label[index]] = []
 		pos_str = query
+		# print(label[index])
+		# print(np.array(xx_row).shape)
 		pos_str += 'X positions (Shape: %s):\n' % str(np.array(xx_row).shape)
+		# print('X positions; Shape: %s\n' % str(np.array(xx_row).shape))
+		# print(xx_row)
 		pos_str += '\n' + str(xx_row) + '\n\n'
+		# print('\n\n')
+		# print('Y positions; Shape: %s\n' % str(np.array(xx_row).shape))
+		# print(Y[index])
+		# print('\n\n')
+		# print('Z positions; Shape: %s\n' % str(np.array(xx_row).shape))
+		# print(Z[index])
+		# print(np.array(xx_row).shape)
 		pos_str += 'Y positions (Shape: %s):\n' % str(np.array(xx_row).shape)
 		pos_str += '\n' + str(Y[index]) + '\n\n'
 		pos_str += 'Z positions (Shape: %s):\n' % str(np.array(xx_row).shape)
-		pos_str += '\n' + str(Z[index]) + "\n\n Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible " \
-			"(e.g., remove '#', '*', '-', and other meaningless symbols)."
+		pos_str += '\n' + str(Z[index]) + "\n\n"
+
+		Cadence = round(2 / (len(xx_row) * 1 / 30), 2)
+		# Step Height
+		Step_Height = round((max(np.array(Y[index])[:, 0]) - min(np.array(Y[index])[:, 0])), 2)
+		# Stride Length
+		# print(xx_row[:][14])
+		# for t_i in range(len(xx_row[:][14])):
+		# 	print(xx_row[t_i][14])
+		# exit()
+		# horizonal_span_1 = np.max(xx_row[:][14]) - np.min(xx_row[:][14])
+		# vertical_span_1 = np.max(Z[index][:][14]) - np.min(Z[index][:][14])
+		# horizonal_span_2 = np.max(xx_row[:][18]) - np.min(xx_row[:][18])
+		# vertical_span_2 = np.max(Z[index][:][18]) - np.min(Z[index][:][18])
+		#
+		# print(horizonal_span_1, vertical_span_1, horizonal_span_2, vertical_span_2)
+
+		xx_row_array = np.array(xx_row)
+		zz_row_array = np.array(Z[index])
+
+		horizonal_span_1 = np.max(xx_row_array[:, 14]) - np.min(xx_row_array[:, 14])
+		vertical_span_1 = np.max(zz_row_array[:, 14]) - np.min(zz_row_array[:, 14])
+		horizonal_span_2 = np.max(xx_row_array[:, 18]) - np.min(xx_row_array[:, 18])
+		vertical_span_2 = np.max(zz_row_array[:, 18]) - np.min(zz_row_array[:, 18])
+
+		# print(horizonal_span_1, vertical_span_1, horizonal_span_2, vertical_span_2)
+
+		# exit()
+
+		# print(horizonal_span_1, vertical_span_1, horizonal_span_2, vertical_span_2)
+		# print(training_views[index])
+		if training_views[index] == 0 or training_views[index] == 180:
+			Stride_Length = max(horizonal_span_1, horizonal_span_2)
+		elif training_views[index] == 90:
+			Stride_Length = max(vertical_span_1, vertical_span_2)
+		elif training_views[index] == 30:
+			# print(horizonal_span_1 / np.cos(np.radians(30)), horizonal_span_2 / np.cos(np.radians(30)))
+			# print(vertical_span_1 / np.sin(np.radians(30)), vertical_span_2 / np.sin(np.radians(30)))
+			Stride_Length_1 = max(horizonal_span_1 / np.cos(np.radians(30)), horizonal_span_2 / np.cos(np.radians(30)))
+			Stride_Length_2 = max(vertical_span_1 / np.sin(np.radians(30)), vertical_span_2 / np.sin(np.radians(30)))
+			Stride_Length = max(Stride_Length_1, Stride_Length_2)
+		elif training_views[index] == 130:
+			# print(horizonal_span_1 / np.cos(np.radians(50)), horizonal_span_2 / np.cos(np.radians(50)))
+			# print(vertical_span_1 / np.sin(np.radians(50)), vertical_span_2 / np.sin(np.radians(50)))
+			# exit()
+			Stride_Length_1 = max(horizonal_span_1 / np.cos(np.radians(50)), horizonal_span_2 / np.cos(np.radians(50)))
+			Stride_Length_2 = max(vertical_span_1 / np.sin(np.radians(50)), vertical_span_2 / np.sin(np.radians(50)))
+			Stride_Length = max(Stride_Length_1, Stride_Length_2)
+
+		# print('View:', training_views[index],  'Cadence: ', Cadence, 'Stride_Length: ', Stride_Length, 'Step_Height: ', Step_Height)
+
+		# print(np.array(X[index]).shape)
+		# exit()
+		# frames * 25
+		X_seq, Y_seq, Z_seq, = np.array(X[index]), np.array(Y[index]), np.array(Z[index])
+
+		D_13, D_16 = cal_features_ave(X_seq.reshape([-1, 1, 25]), Y_seq.reshape([-1, 1, 25]),
+									  Z_seq.reshape([-1, 1, 25]))
+		f_f, s_f, t_f, ff_f, final_f, ST_f = cal_4_features(X_seq, Y_seq, Z_seq)
+
+		# 1. 3D Pose Features (frames * 14*3=42)
+		# Totally 14 joints: Head, Neck, RShoulder, RElbow, RWrist, LShoulder, LElbow, LWrist, RHip, RKnee, Rankle, LHip, LKnee and LAnkle
+		# The position of Nose, Reye, LEye, Rear and Lear are averaged as the position of Head
+
+		# 2. Important Joint Angles (frames * 26)
+		# angle_1 = arctan((y_i-y_j)/(x_i-x_j)) if x_i ≠ x_j otherwise = Π/2
+		# angle_2 = arctan((z_i-z_j)/sqrt((x_i-x_j)**2+(y_i-y_j)**2)) if (x_i-x_j)**2 + (y_i-y_j)**2 ≠ 0 otherwise = Π/2
+		# (i, j) ∈ {(1, 0), (1,2), (2,3), (3,4), (1,5), (5,6), (6,7), (1,8), (8,9), (9,10), (1,11), (11,12), (12, 13)}
+		# So totally 2 * 13 = 26 angles
+
+		# 3. Limb Length (frames * 13)
+		# the distance between the i-th joint and j-th joint
+		# (i, j) ∈ {(1, 0), (1,2), (2,3), (3,4), (1,5), (5,6), (6,7), (1,8), (8,9), (9,10), (1,11), (11,12), (12, 13)}
+		# So totally 13 limb lengths
+
+		# 4. Joint motion (frames * 42)
+		# the differencce between two adjancent skeleton frames (current frame and the previous frame), each frame has 14 joints
+		# So totally 14 * 3 = 42 values
+		# Note that the first frame has no previous frame, so we use the first frame as the first difference
+
+		# 5. 16 Euclidean distances between different joints
+		# s1 – Head to shoulder center
+		# s2 – Spine to shoulder center
+		# s3 – Spine to hip center
+		# s4 – Right shoulder to shoulder center
+		# s5 – Right shoulder to right elbow
+		# s6 – Right elbow to right wrist
+		# s7 – Shoulder center to left shoulder
+		# s8 – Left shoulder to left elbow
+		# s9 – Left elbow to left wrist
+		# s10 – Right hip to hip center
+		# s11 – Right hip to right knee
+		# s12 – Right knee to right foot
+		# s13 – Left hip to hip center
+		# s14 – Left hip to left knee
+		# s15 – Left knee to left foot
+		# s16 – Heigh
+
+		# 6. 13 Euclidean distances between different joints
+		# (a) head height,
+		# (b) neck height,
+		# (c) neck to left shoulder distance,
+		# (d) neck to right shoulder distance,
+		# (e) torso to right shoulder distance,
+		# (f) right arm length,
+		# (g) left arm length,
+		# (h) right upper leg length,
+		# (i) left upper leg length,
+		# (j) torso length,
+		# (k) right hip to left hip distance,
+		# (l) ratio between torso length and right upper leg length (j/h),
+		# (m) ratio between torso length and left upper leg length (j/i)
+
+		# print(D_13.shape, D_16.shape, f_f.shape, s_f.shape, t_f.shape, ff_f.shape, final_f.shape, ST_f.shape)
+		# exit()
+		# continue
+
+		# D_13, D_16 = cal_features_ave(X_seq.reshape([-1, 1, 25]), Y_seq.reshape([-1, 1, 25]),
+		# 							  Z_seq.reshape([-1, 1, 25]))
+		# f_f, s_f, t_f, ff_f, final_f, ST_f = cal_4_features(X_seq, Y_seq, Z_seq)
+		# print('View:', training_views[index], 'Cadence: ', Cadence, 'Stride_Length: ', Stride_Length, 'Step_Height: ',
+		# 	  Step_Height)
+		pos_str += '''
+						1. Key Gait Attributes:
+						Cadence: %f,  Stride_Length: %f, Step_Height: %f, Sensor View: %d\n\n
+						''' % (Cadence, Stride_Length, Step_Height, training_views[index])
+
+		pos_str += '''
+				2. 3D Pose Features (frames * 14*3=42) (following the work "A model-based gait recognition method with body pose and human prior knowledge"):
+				Totally 14 joints: Head, Neck, RShoulder, RElbow, RWrist, LShoulder, LElbow, LWrist, RHip, RKnee, Rankle, LHip, LKnee and LAnkle
+				The position of Nose, Reye, LEye, Rear and Lear are averaged as the position of Head\n\n
+				'''
+		pos_str += str(f_f) + '\n\n'
+
+		pos_str += '''
+						3. Important Joint Angles (frames * 26) (following the work "A model-based gait recognition method with body pose and human prior knowledge"):
+						angle_1 = arctan((y_i-y_j)/(x_i-x_j)) if x_i ≠ x_j otherwise = Π/2
+						angle_2 = arctan((z_i-z_j)/sqrt((x_i-x_j)**2+(y_i-y_j)**2)) if (x_i-x_j)**2 + (y_i-y_j)**2 ≠ 0 otherwise = Π/2
+						(i, j) ∈ {(1, 0), (1,2), (2,3), (3,4), (1,5), (5,6), (6,7), (1,8), (8,9), (9,10), (1,11), (11,12), (12, 13)}
+						So totally 2 * 13 = 26 angles\n\n
+						'''
+		pos_str += str(s_f) + '\n\n'
+
+		pos_str += '''
+						4. Limb Length (frames * 13) (following the work "A model-based gait recognition method with body pose and human prior knowledge"):
+						the distance between the i-th joint and j-th joint
+						(i, j) ∈ {(1, 0), (1,2), (2,3), (3,4), (1,5), (5,6), (6,7), (1,8), (8,9), (9,10), (1,11), (11,12), (12, 13)}
+						So totally 13 limb lengths\n\n
+						'''
+		pos_str += str(t_f) + '\n\n'
+
+		pos_str += '''
+						5. Joint Motion (frames * 42) (following the work "A model-based gait recognition method with body pose and human prior knowledge"):
+						the differencce between two adjancent skeleton frames (current frame and the previous frame), each frame has 14 joints
+						So totally 14 * 3 = 42 values
+						Note that the first frame has no previous frame, so we use the first frame as the first difference\n\n
+						'''
+		pos_str += str(ff_f) + '\n\n'
+
+		pos_str += '''
+								6. 16 Euclidean distances between different joints (following the work "Enhanced skeleton and face 3D data for person re-identification from depth cameras"):
+								s1 – Head to shoulder center
+								s2 – Spine to shoulder center
+								s3 – Spine to hip center
+								s4 – Right shoulder to shoulder center
+								s5 – Right shoulder to right elbow
+								s6 – Right elbow to right wrist
+								s7 – Shoulder center to left shoulder
+								s8 – Left shoulder to left elbow
+								s9 – Left elbow to left wrist
+								s10 – Right hip to hip center
+								s11 – Right hip to right knee
+								s12 – Right knee to right foot
+								s13 – Left hip to hip center
+								s14 – Left hip to left knee
+								s15 – Left knee to left foot
+								s16 – Heigh\n\n
+						'''
+		pos_str += str(D_16) + '\n\n'
+
+		pos_str += '''
+								7. 13 Euclidean distances between different joints (following the work "One-Shot Person Re-identification with a Consumer Depth Camera"):
+								(a) head height,
+								(b) neck height,
+								(c) neck to left shoulder distance,
+								(d) neck to right shoulder distance,
+								(e) torso to right shoulder distance,
+								(f) right arm length,
+								(g) left arm length,
+								(h) right upper leg length,
+								(i) left upper leg length,
+								(j) torso length,
+								(k) right hip to left hip distance,
+								(l) ratio between torso length and right upper leg length (j/h),
+								(m) ratio between torso length and left upper leg length (j/i)\n\n
+						'''
+		pos_str += str(D_13) + '\n\n'
+
+		pos_str += '''
+		Constraints:
+					- Please strictly use the above SEVEN skeleton/gait attributes as the evidence to perform evidence-based reasoning and generation of the answer. Do not compute new attributes from raw skeleton data unless necessary.
+					- Please maximize the use of numerical values in the above evidence in the final answer.
+					- Please maximize the number of used different attributes as the evidence.
+					- The response should use the templates and exclude the text of the rules. Do not show "*within xxx characters*" in th response.
+					- For the same question with different skeleton data, please keep a similar format of answers.
+					- Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible (e.g., remove '#', '*', '-', and other meaningless symbols).
+		'''
 
 		person_gait_sets_prompt[label[index]].append(pos_str)
 		person_gait_sets_prompt_list.append(pos_str)
 
 		if type != 'Gemini-2.5-pro':
 			messages = [{"role": "user", "content": pos_str}]
+			# type = 'deepseek-reasoner'
 			solved_flag = False
 			while True:
 				if solved_flag == True:
 					break
 				try:
 					response = client.chat.completions.create(
+						# model="deepseek-reasoner",
 						model=type,
 						messages=messages
 					)
+					# if type == 'deepseek-reasoner':
 					if type == "deepseek-ai/DeepSeek-R1":
 						reasoning_content = response.choices[0].message.reasoning_content
 						person_gait_sets_reasoning[label[index]].append(reasoning_content)
@@ -363,6 +826,7 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 					solved_flag = True
 				except Exception as e:
 					print(e)
+					# print('sleep and wait')
 					time.sleep(10)
 		elif type == 'Gemini-2.5-pro':
 			solved_flag = False
@@ -373,9 +837,12 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 					response = client.models.generate_content(
 						model=name, contents=pos_str
 					)
+					# print(response.text)
 					content = response.text
 					solved_flag = True
 				except Exception as e:
+					# print(e)
+					# print('sleep and wait')
 					time.sleep(10)
 
 		person_gait_sets_answer[label[index]].append(content)
@@ -387,1938 +854,18 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 		os.mkdir('./ques_' + str(question_num))
 	except:
 		pass
-	np.save('ques_' + str(question_num) + '/KS20_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-	np.save('ques_' + str(question_num) + '/KS20_answer_dict_' + name + '.npy', person_gait_sets_answer)
+	np.save('ques_' + str(question_num) + '/KS20_prompt_dict_' + name + '_evid.npy', person_gait_sets_prompt)
+	np.save('ques_' + str(question_num) + '/KS20_answer_dict_' + name + '_evid.npy', person_gait_sets_answer)
 
-	np.save('ques_' + str(question_num) + '/KS20_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-	np.save('ques_' + str(question_num) + '/KS20_answer_list_' + name + '.npy', person_gait_sets_answer_list)
-
-	# if type == 'deepseek-reasoner':
-	if type == "deepseek-ai/DeepSeek-R1":
-		np.save('ques_' + str(question_num) + '/KS20_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-		np.save('ques_' + str(question_num) + '/KS20_reasoning_list_' + name + '.npy',
-				person_gait_sets_reasoning_list)
-
-
-
-def process_dataset_KGBD_cycle_turns(save_dir, fr=6):
-	global overlap, time_steps, dataset, type, question_num, client
-	try:
-		os.mkdir('Datasets/KGBD/')
-	except:
-		pass
-	save_dir = 'Datasets/KGBD/' + save_dir
-	try:
-		os.mkdir(save_dir)
-	except:
-		pass
-	overlap = fr
-	time_steps = fr
-	a = 'KGBD/kinect gait raw dataset/'
-	p_dir = os.listdir(a)
-	label = []
-	X = []
-	Y = []
-	Z = []
-	gal_label = []
-	gal_X = []
-	gal_Y = []
-	gal_Z = []
-	pro_label = []
-	pro_X = []
-	pro_Y = []
-	pro_Z = []
-	turns_cnt = 0
-	p_dir = sorted(p_dir)
-	train_video_num = 0
-	for p in p_dir:
-		if 'Person' not in p:
-			continue
-		# print(p)
-		p_num = int(p.split('Person')[1])
-		data_dir = a + p
-		fold_dir = os.listdir(data_dir)
-		fold_dir = sorted(fold_dir)
-		if p_num == 15:
-			rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir)]
-			gal_seq_num = [rand_seq_nums[0]]
-			pro_seq_num = [rand_seq_nums[1]]
-			print('Person ID: %d | Gallery Seqs: %s | Probe Seq: %s | Total Seq: %d' % (
-			p_num, str(gal_seq_num), str(pro_seq_num), len(fold_dir)))
-		else:
-			if len(fold_dir) == 4:
-				rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir)]
-				gal_seq_num = [rand_seq_nums[0]]
-				pro_seq_num = [rand_seq_nums[1]]
-			elif len(fold_dir) == 5:
-				rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir), (turns_cnt + 2) % len(fold_dir)]
-				gal_seq_num = rand_seq_nums[:2]
-				pro_seq_num = [rand_seq_nums[2]]
-			elif len(fold_dir) == 6:
-				rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir), (turns_cnt + 2) % len(fold_dir), (turns_cnt + 3) % len(fold_dir)]
-				gal_seq_num = rand_seq_nums[:2]
-				pro_seq_num = rand_seq_nums[2:4]
-			print('Person ID: %d | Gallery Seqs: %s | Probe Seq: %s | Total Seq: %d' % (p_num, str(gal_seq_num), str(pro_seq_num), len(fold_dir)))
-		turns_cnt += 1
-		train_video_num += len(fold_dir) - len(gal_seq_num) - len(pro_seq_num)
-		for seq_num, txt_ind in enumerate(fold_dir):
-			with open(a + p + '/' + txt_ind, 'r') as f:
-				lines = f.readlines()
-				x = []
-				y = []
-				z = []
-				x_t = []
-				y_t = []
-				z_t = []
-				cnt = 0
-				for line in lines:
-					coors = line.split(';')[1:]
-					x_t.append(float(coors[0]))
-					y_t.append(float(coors[1]))
-					z_t.append(float(coors[2]))
-					cnt += 1
-					if cnt % 20 == 0:
-						x.append(x_t)
-						y.append(y_t)
-						z.append(z_t)
-						x_t = []
-						y_t = []
-						z_t = []
-			if seq_num not in rand_seq_nums:
-				X.append(x[clip_num:-clip_num])
-				Y.append(y[clip_num:-clip_num])
-				Z.append(z[clip_num:-clip_num])
-				label.append(p_num)
-			elif seq_num in gal_seq_num:
-				gal_X.append(x[clip_num:-clip_num])
-				gal_Y.append(y[clip_num:-clip_num])
-				gal_Z.append(z[clip_num:-clip_num])
-				gal_label.append(p_num)
-			elif seq_num in pro_seq_num:
-				pro_X.append(x[clip_num:-clip_num])
-				pro_Y.append(y[clip_num:-clip_num])
-				pro_Z.append(z[clip_num:-clip_num])
-				pro_label.append(p_num)
-
-	def get_npy_data(save_dir, X, Y ,Z, label, type):
-		x_source = []
-		y_source = []
-		z_source = []
-		frames_cnt = 0
-		ids = {}
-		frame_id = []
-		seq_ids = []
-		big_cycles = []
-		small_cycles = []
-		video_ids = []
-		for s in range(0, 1):
-			for index, xx_row in enumerate(X):
-				# extract gait cycle
-				individual_seqs = copy.deepcopy(xx_row[s:])
-				individual_seqs = np.array(individual_seqs)
-				end_num = individual_seqs.shape[0]
-				cycle_arr = extract_cycle(left_foot=individual_seqs[:, -2], right_foot=individual_seqs[:, -1])
-
-				cycle_points = []
-
-				# extact two cycles in the fist and last half intervals
-				for ind, cycle in enumerate(cycle_arr):
-					if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-					elif cycle[0] >= individual_seqs.shape[0] // 2:
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-						break
-
-
-				x_row = copy.deepcopy(xx_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-
-				if type=='XX':
-					t = [x_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(x_row) - overlap) // (overlap // 2) + 1)]
-				else:
-					t = [x_row[(i * overlap): (i * overlap + overlap)] for i in range(len(x_row) // overlap)]
-				person = label[index]
-				if person not in ids.keys():
-					ids[person] = []
-				if len(t) > 0:
-					ids[person].extend([i + frames_cnt for i in range(len(t))])
-					for i in range(len(t)):
-						if 0 <= i < len(t) // 2:
-							seq_ids.append(2 * index)
-						elif len(t) // 2 <= i:
-							seq_ids.append(2 * index + 1)
-					video_ids.append(label[index])
-					video_ids.append(label[index])
-				frame_id.extend([person for i in range(len(t))])
-				frames_cnt += len(t)
-				if len(t) > 0:
-					t = sum(t, [])
-					x_source.extend(t)
-				y_row = copy.deepcopy(Y[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-				if type == 'XX':
-					t = [y_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(y_row) - overlap) // (overlap // 2) + 1)]
-				else:
-					t = [y_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(y_row) // overlap)]
-				if len(t) > 0:
-					t = sum(t, [])
-					y_source.extend(t)
-				z_row = copy.deepcopy(Z[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-				if type == 'XX':
-					t = [z_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(z_row) - overlap) // (overlap // 2) + 1)]
-				else:
-					t = [z_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(z_row) // overlap)]
-				if len(t) > 0:
-					t = sum(t, [])
-					z_source.extend(t)
-		x_source = np.array(x_source)
-		y_source = np.array(y_source)
-		z_source = np.array(z_source)
-		assert len(x) == len(y) and len(y) == len(z)
-		if type == 'Train':
-			save_dir += 'train_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			np.save(save_dir + 'source_x_KGBD_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 'source_y_KGBD_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 'source_z_KGBD_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_KGBD_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_KGBD_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_KGBD_' + str(fr) + '.npy', seq_ids)
-			np.save(save_dir + 'seq_id_class_KGBD_' + str(fr) + '.npy', video_ids)
-		else:
-			save_dir += 'test_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			save_dir += type + '/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			np.save(save_dir + 't_source_x_KGBD_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 't_source_y_KGBD_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 't_source_z_KGBD_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_KGBD_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_KGBD_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_KGBD_' + str(fr) + '.npy', seq_ids)
-		print(x_source.shape, y_source.shape, z_source.shape, len(ids), len(frame_id), len(seq_ids), len(video_ids), train_video_num)
-		print(len(big_cycles), big_cycles)
-		print(len(small_cycles), small_cycles)
-
-
-	get_npy_data(save_dir, X, Y, Z, label, type='Train')
-	get_npy_data(save_dir, gal_X, gal_Y, gal_Z, gal_label, type='gallery')
-	get_npy_data(save_dir, pro_X, pro_Y, pro_Z, pro_label, type='probe')
-
-	exit()
-
-
-
-	if type == "deepseek-ai/DeepSeek-V3":
-		name = 'DeepSeek-V3'
-	elif type == "deepseek-ai/DeepSeek-R1":
-		name = 'DeepSeek-R1'
-	elif type == 'Qwen/Qwen3-32B':
-		name = 'Qwen3-32B'
-	elif type == 'Qwen/Qwen3-235B-A22B':
-		name = 'Qwen3-235B'
-	elif type == 'gpt-4.1':
-		client = OpenAI(api_key="xxx")
-		name = type
-	elif type == 'Gemini-2.5-pro':
-		name = 'gemini-2.5-pro-preview-03-25'
-		from google import genai
-
-		client = genai.Client(api_key="xxx")
-
-	if question_num == 1:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please shortly summarize the key gait attributes based on these positions." \
-				" \n\n"
-	elif question_num == 2:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 22:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 3:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
-				" \n\n"
-	elif question_num == 33:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into four phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
-				" \n\n"
-
-	person_gait_sets_prompt = {}
-	person_gait_sets_answer = {}
-	person_gait_sets_reasoning = {}
-	person_gait_sets_prompt_list = []
-	person_gait_sets_answer_list = []
-	person_gait_sets_reasoning_list = []
-
-	total_num = len(X)
-	for index, xx_row in enumerate(X):
-		print('%d / %d, Label: %d' % (index, total_num, label[index]))
-		if label[index] not in person_gait_sets_prompt.keys():
-			person_gait_sets_prompt[label[index]] = []
-			person_gait_sets_answer[label[index]] = []
-			person_gait_sets_reasoning[label[index]] = []
-
-		# extract gait cycle
-		individual_seqs = copy.deepcopy(xx_row)
-		individual_seqs = np.array(individual_seqs)
-		end_num = individual_seqs.shape[0]
-		cycle_arr = extract_cycle(left_foot=individual_seqs[:, -2], right_foot=individual_seqs[:, -1])
-
-		if len(cycle_arr) == 0:
-			continue
-
-		cycle_points = []
-		# extact three cycles in front, middle, back intervals
-		for ind, cycle in enumerate(cycle_arr):
-			if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-			elif cycle[0] >= individual_seqs.shape[0] // 2:
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-				break
-
-
-		x_row = copy.deepcopy(xx_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-		y_row = copy.deepcopy(Y[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-		z_row = copy.deepcopy(Z[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-		for cycle_index, cycle_interval in enumerate(cycle_points):
-
-			pos_str = query
-			cycle_seq = x_row[cycle_interval[0]:cycle_interval[1]]
-
-			pos_str += 'X positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(cycle_seq) + '\n\n'
-			pos_str += 'Y positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(y_row[cycle_interval[0]:cycle_interval[1]]) + '\n\n'
-			pos_str += 'Z positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(z_row[cycle_interval[0]:cycle_interval[1]]) + "\n\n Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible " \
-												"(e.g., remove '#', '*', '-', and other meaningless symbols)."
-
-			person_gait_sets_prompt[label[index]].append(pos_str)
-			person_gait_sets_prompt_list.append(pos_str)
-
-			print(str(np.array(cycle_seq).shape))
-
-			if type != 'Gemini-2.5-pro':
-				messages = [{"role": "user", "content": pos_str}]
-				# type = 'deepseek-reasoner'
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.chat.completions.create(
-							# model="deepseek-reasoner",
-							model=type,
-							messages=messages
-						)
-						# if type == 'deepseek-reasoner':
-						if type == "deepseek-ai/DeepSeek-R1":
-							reasoning_content = response.choices[0].message.reasoning_content
-							person_gait_sets_reasoning[label[index]].append(reasoning_content)
-							person_gait_sets_reasoning_list.append(reasoning_content)
-						content = response.choices[0].message.content
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-			elif type == 'Gemini-2.5-pro':
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.models.generate_content(
-							model=name, contents=pos_str
-						)
-						# print(response.text)
-						content = response.text
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-
-			person_gait_sets_answer[label[index]].append(content)
-			person_gait_sets_answer_list.append(content)
-
-			print(content)
-
-		if index % 50 == 0:
-			try:
-				os.mkdir('./ques_' + str(question_num))
-			except:
-				pass
-			np.save('ques_' + str(question_num) + '/KGBD_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-			np.save('ques_' + str(question_num) + '/KGBD_answer_dict_' + name + '.npy', person_gait_sets_answer)
-
-			np.save('ques_' + str(question_num) + '/KGBD_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-			np.save('ques_' + str(question_num) + '/KGBD_answer_list_' + name + '.npy', person_gait_sets_answer_list)
-
-			# if type == 'deepseek-reasoner':
-			if type == "deepseek-ai/DeepSeek-R1":
-				np.save('ques_' + str(question_num) + '/KGBD_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-				np.save('ques_' + str(question_num) + '/KGBD_reasoning_list_' + name + '.npy', person_gait_sets_reasoning_list)
-
-
-	try:
-		os.mkdir('./ques_' + str(question_num))
-	except:
-		pass
-	np.save('ques_' + str(question_num) + '/KGBD_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-	np.save('ques_' + str(question_num) + '/KGBD_answer_dict_' + name + '.npy', person_gait_sets_answer)
-
-	np.save('ques_' + str(question_num) + '/KGBD_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-	np.save('ques_' + str(question_num) + '/KGBD_answer_list_' + name + '.npy', person_gait_sets_answer_list)
+	np.save('ques_' + str(question_num) + '/KS20_prompt_list_' + name + '_evid.npy', person_gait_sets_prompt_list)
+	np.save('ques_' + str(question_num) + '/KS20_answer_list_' + name + '_evid.npy', person_gait_sets_answer_list)
 
 	# if type == 'deepseek-reasoner':
 	if type == "deepseek-ai/DeepSeek-R1":
-		np.save('ques_' + str(question_num) + '/KGBD_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-		np.save('ques_' + str(question_num) + '/KGBD_reasoning_list_' + name + '.npy',
+		np.save('ques_' + str(question_num) + '/KS20_reasoning_dict_' + name + '_evid.npy', person_gait_sets_reasoning)
+		np.save('ques_' + str(question_num) + '/KS20_reasoning_list_' + name + '_evid.npy',
 				person_gait_sets_reasoning_list)
 
-
-
-
-def process_dataset_IAS_cycle_turns(save_dir, fr=6):
-	global overlap, time_steps, client
-	preprocess_IAS('Train')
-	preprocess_IAS('A')
-	preprocess_IAS('B')
-	try:
-		os.mkdir('Datasets/IAS/')
-	except:
-		pass
-	save_dir = 'Datasets/IAS/' + save_dir
-	try:
-		os.mkdir(save_dir)
-	except:
-		pass
-	global overlap, time_steps
-	overlap = fr
-	time_steps = fr
-	X = np.load('./IAS/Training_x.npy', allow_pickle=True).tolist()
-	Y = np.load('./IAS/Training_y.npy', allow_pickle=True).tolist()
-	Z = np.load('./IAS/Training_z.npy', allow_pickle=True).tolist()
-	label = np.load('./IAS/Training_label.npy', allow_pickle=True).tolist()
-
-
-	A_X = np.load('./IAS/TestingA_x.npy', allow_pickle=True).tolist()
-	A_Y = np.load('./IAS/TestingA_y.npy', allow_pickle=True).tolist()
-	A_Z = np.load('./IAS/TestingA_z.npy', allow_pickle=True).tolist()
-	A_label = np.load('./IAS/TestingA_label.npy', allow_pickle=True).tolist()
-
-	B_X = np.load('./IAS/TestingB_x.npy', allow_pickle=True).tolist()
-	B_Y = np.load('./IAS/TestingB_y.npy', allow_pickle=True).tolist()
-	B_Z = np.load('./IAS/TestingB_z.npy', allow_pickle=True).tolist()
-	B_label = np.load('./IAS/TestingB_label.npy', allow_pickle=True).tolist()
-
-	def get_npy_data(save_dir, X, Y ,Z, label, type):
-		print('Process %s data' % type)
-		x_source = []
-		y_source = []
-		z_source = []
-		frames_cnt = 0
-		ids = {}
-		frame_id = []
-		seq_ids = []
-		big_cycles = []
-		small_cycles = []
-		for s in range(0, time_steps):
-			for index, zz_row in enumerate(Z):
-
-				# extract gait cycle
-				individual_seqs = copy.deepcopy(zz_row[s:])
-				individual_seqs = np.array(individual_seqs)
-				end_num = individual_seqs.shape[0]
-				cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-				cycle_points = []
-
-				# extact two cycles in the fist and last half intervals
-				for ind, cycle in enumerate(cycle_arr):
-					if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-					elif cycle[0] >= individual_seqs.shape[0] // 2:
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-						break
-
-
-				z_row = copy.deepcopy(zz_row[s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-				if type == 'Train':
-					t = [z_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(z_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [z_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(z_row) // overlap)]
-				else:
-					continue
-
-				if len(t) > 0:
-					t = sum(t, [])
-					z_source.extend(t)
-					for i in range(len(t)):
-						if 0 <= i < len(t) // 2:
-							seq_ids.append(2 * index)
-						elif len(t) // 2 <= i:
-							seq_ids.append(2 * index + 1)
-				x_row = copy.deepcopy(X[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-				if type=='Train':
-					t = [x_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(x_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [x_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(x_row) // overlap)]
-				else:
-					continue
-				person = label[index]
-				if person not in ids.keys():
-					ids[person] = []
-				if len(t) > 0:
-					ids[person].extend([i + frames_cnt for i in range(len(t))])
-				frame_id.extend([person for i in range(len(t))])
-				frames_cnt += len(t)
-				if len(t) > 0:
-					t = sum(t, [])
-					x_source.extend(t)
-				y_row = copy.deepcopy(Y[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-				if type == 'Train':
-					t = [y_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(y_row) - overlap) // (overlap // 2) + 1)]
-				elif s==0:
-					t = [y_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(y_row) // overlap)]
-				else:
-					continue
-				if len(t) > 0:
-					t = sum(t, [])
-					y_source.extend(t)
-		x_source = np.array(x_source)
-		y_source = np.array(y_source)
-		z_source = np.array(z_source)
-		if type == 'Train':
-			save_dir += 'train_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			np.save(save_dir + 'source_x_IAS_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 'source_y_IAS_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 'source_z_IAS_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_IAS_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_IAS_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_IAS_' + str(fr) + '.npy', seq_ids)
-		else:
-			save_dir += 'test_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			save_dir += type + '/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			np.save(save_dir + 't_source_x_IAS_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 't_source_y_IAS_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 't_source_z_IAS_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_IAS_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_IAS_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_IAS_' + str(fr) + '.npy', seq_ids)
-		print(x_source.shape, y_source.shape, z_source.shape, len(ids), len(frame_id), len(seq_ids), len(set(seq_ids)))
-		print(len(big_cycles), big_cycles)
-		print(len(small_cycles), small_cycles)
-
-	get_npy_data(save_dir, X, Y, Z, label, type='Train')
-	get_npy_data(save_dir, A_X, A_Y, A_Z, A_label, type='A')
-	get_npy_data(save_dir, B_X, B_Y, B_Z, B_label, type='B')
-
-
-	if type == "deepseek-ai/DeepSeek-V3":
-		name = 'DeepSeek-V3'
-	elif type == "deepseek-ai/DeepSeek-R1":
-		name = 'DeepSeek-R1'
-	elif type == 'Qwen/Qwen3-32B':
-		name = 'Qwen3-32B'
-	elif type == 'Qwen/Qwen3-235B-A22B':
-		name = 'Qwen3-235B'
-	elif type == 'gpt-4.1':
-		client = OpenAI(
-			api_key="xxx")
-		name = type
-	elif type == 'Gemini-2.5-pro':
-		name = 'gemini-2.5-pro-preview-03-25'
-		from google import genai
-
-		client = genai.Client(api_key="xxx")
-
-	if question_num == 1:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please shortly summarize the key gait attributes based on these positions." \
-				" \n\n"
-	elif question_num == 2:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 22:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 3:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
-				" \n\n"
-	elif question_num == 33:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into four phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
-				" \n\n"
-
-	person_gait_sets_prompt = {}
-	person_gait_sets_answer = {}
-	person_gait_sets_reasoning = {}
-	person_gait_sets_prompt_list = []
-	person_gait_sets_answer_list = []
-	person_gait_sets_reasoning_list = []
-
-	total_num = len(Z)
-	for index, zz_row in enumerate(Z):
-		print('%d / %d, Label: %d' % (index, total_num, label[index]))
-		if label[index] not in person_gait_sets_prompt.keys():
-			person_gait_sets_prompt[label[index]] = []
-			person_gait_sets_answer[label[index]] = []
-			person_gait_sets_reasoning[label[index]] = []
-		# extract gait cycle
-		individual_seqs = copy.deepcopy(zz_row)
-		individual_seqs = np.array(individual_seqs)
-		end_num = individual_seqs.shape[0]
-		cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-		if len(cycle_arr) == 0:
-			continue
-
-		cycle_points = []
-		# extact three cycles in front, middle, back intervals
-		for ind, cycle in enumerate(cycle_arr):
-			if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					# print(try_cnt)
-					# print([cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-					# 	   cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-			elif cycle[0] >= individual_seqs.shape[0] // 2:
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-					# print(try_cnt)
-					# print([cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-					# 	   cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-				break
-
-		# z_row = copy.deepcopy(zz_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-		z_row = copy.deepcopy(zz_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-		y_row = copy.deepcopy(Y[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-		x_row = copy.deepcopy(X[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-		for cycle_index, cycle_interval in enumerate(cycle_points):
-			pos_str = query
-			cycle_seq = x_row[cycle_interval[0]:cycle_interval[1]]
-
-			pos_str += 'X positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(cycle_seq) + '\n\n'
-			pos_str += 'Y positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(y_row[cycle_interval[0]:cycle_interval[1]]) + '\n\n'
-			pos_str += 'Z positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(z_row[cycle_interval[0]:cycle_interval[1]]) + "\n\n Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible " \
-												"(e.g., remove '#', '*', '-', and other meaningless symbols)."
-
-			person_gait_sets_prompt[label[index]].append(pos_str)
-			person_gait_sets_prompt_list.append(pos_str)
-
-			print(str(np.array(cycle_seq).shape))
-
-			if type != 'Gemini-2.5-pro':
-				messages = [{"role": "user", "content": pos_str}]
-				# type = 'deepseek-reasoner'
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.chat.completions.create(
-							# model="deepseek-reasoner",
-							model=type,
-							messages=messages
-						)
-						# if type == 'deepseek-reasoner':
-						if type == "deepseek-ai/DeepSeek-R1":
-							reasoning_content = response.choices[0].message.reasoning_content
-							person_gait_sets_reasoning[label[index]].append(reasoning_content)
-							person_gait_sets_reasoning_list.append(reasoning_content)
-						content = response.choices[0].message.content
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-			elif type == 'Gemini-2.5-pro':
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.models.generate_content(
-							model=name, contents=pos_str
-						)
-						# print(response.text)
-						content = response.text
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-
-			person_gait_sets_answer[label[index]].append(content)
-			person_gait_sets_answer_list.append(content)
-
-			print(content)
-
-	try:
-		os.mkdir('./ques_' + str(question_num))
-	except:
-		pass
-	np.save('ques_' + str(question_num) + '/IAS_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-	np.save('ques_' + str(question_num) + '/IAS_answer_dict_' + name + '.npy', person_gait_sets_answer)
-
-	np.save('ques_' + str(question_num) + '/IAS_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-	np.save('ques_' + str(question_num) + '/IAS_answer_list_' + name + '.npy', person_gait_sets_answer_list)
-
-	# if type == 'deepseek-reasoner':
-	if type == "deepseek-ai/DeepSeek-R1":
-		np.save('ques_' + str(question_num) + '/IAS_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-		np.save('ques_' + str(question_num) + '/IAS_reasoning_list_' + name + '.npy',
-				person_gait_sets_reasoning_list)
-
-
-
-def process_dataset_BIWI_cycle_turns(save_dir, fr=6):
-	global overlap, time_steps, client
-	preprocess_BIWI('Train')
-	preprocess_BIWI('W')
-	preprocess_BIWI('S')
-	try:
-		os.mkdir('Datasets/BIWI/')
-	except:
-		pass
-	save_dir = 'Datasets/BIWI/' + save_dir
-	try:
-		os.mkdir(save_dir)
-	except:
-		pass
-	global overlap, time_steps
-	overlap = fr
-	time_steps = fr
-	X = np.load('./BIWI/Train_x.npy', allow_pickle=True)
-	Y = np.load('./BIWI/Train_y.npy', allow_pickle=True)
-	Z = np.load('./BIWI/Train_z.npy', allow_pickle=True)
-	label = np.load('./BIWI/Train_label.npy', allow_pickle=True)
-
-	W_X = np.load('./BIWI/Walking_x.npy', allow_pickle=True).tolist()
-	W_Y = np.load('./BIWI/Walking_y.npy', allow_pickle=True).tolist()
-	W_Z = np.load('./BIWI/Walking_z.npy', allow_pickle=True).tolist()
-	W_label = np.load('./BIWI/Walking_label.npy', allow_pickle=True).tolist()
-
-	S_X = np.load('./BIWI/Still_x.npy', allow_pickle=True).tolist()
-	S_Y = np.load('./BIWI/Still_y.npy', allow_pickle=True).tolist()
-	S_Z = np.load('./BIWI/Still_z.npy', allow_pickle=True).tolist()
-	S_label = np.load('./BIWI/Still_label.npy', allow_pickle=True).tolist()
-
-
-	def get_npy_data(save_dir, X, Y ,Z, label, type):
-		print('Process %s data' % type)
-		x_source = []
-		y_source = []
-		z_source = []
-		frames_cnt = 0
-		ids = {}
-		frame_id = []
-		seq_ids = []
-		big_cycles = []
-		small_cycles = []
-		for s in range(0, time_steps):
-			for index, zz_row in enumerate(Z):
-				# extract gait cycle
-				individual_seqs = copy.deepcopy(zz_row[s:])
-				individual_seqs = np.array(individual_seqs)
-				end_num = individual_seqs.shape[0]
-				cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-				cycle_points = []
-
-				# extact two cycles in the fist and last half intervals
-				for ind, cycle in enumerate(cycle_arr):
-					if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-					elif cycle[0] >= individual_seqs.shape[0] // 2:
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							# print(len(cycle_arr))
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-						break
-
-				try:
-					z_row = copy.deepcopy(zz_row[s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-				except:
-					continue
-
-				# print(len(z_row))
-
-				# z_row = z_row[s:]
-				if type == 'Train':
-					t = [z_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(z_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [z_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(z_row) // overlap)]
-				else:
-					continue
-
-				if len(t) > 0:
-					t = sum(t, [])
-					z_source.extend(t)
-					for i in range(len(t)):
-						if 0 <= i < len(t) // 2:
-							seq_ids.append(2 * index)
-						elif len(t) // 2 <= i:
-							seq_ids.append(2 * index + 1)
-
-				x_row = copy.deepcopy(X[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-				if type=='Train':
-					t = [x_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(x_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [x_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(x_row) // overlap)]
-				else:
-					continue
-				person = label[index]
-				if person not in ids.keys():
-					ids[person] = []
-				if len(t) > 0:
-					ids[person].extend([i + frames_cnt for i in range(len(t))])
-				frame_id.extend([person for i in range(len(t))])
-				frames_cnt += len(t)
-
-				if len(t) > 0:
-					t = sum(t, [])
-					x_source.extend(t)
-
-				y_row = copy.deepcopy(Y[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-
-				if type == 'Train':
-					t = [y_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(y_row) - overlap) // (overlap // 2) + 1)]
-				elif s==0:
-					t = [y_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(y_row) // overlap)]
-				else:
-					continue
-
-				if len(t) > 0:
-					t = sum(t, [])
-					y_source.extend(t)
-
-		x_source = np.array(x_source)
-		y_source = np.array(y_source)
-		z_source = np.array(z_source)
-
-		if type == 'Train':
-			save_dir += 'train_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-
-			np.save(save_dir + 'source_x_BIWI_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 'source_y_BIWI_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 'source_z_BIWI_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_BIWI_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_BIWI_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_BIWI_' + str(fr) + '.npy', seq_ids)
-		else:
-			save_dir += 'test_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			save_dir += type + '/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			np.save(save_dir + 't_source_x_BIWI_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 't_source_y_BIWI_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 't_source_z_BIWI_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_BIWI_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_BIWI_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_BIWI_' + str(fr) + '.npy', seq_ids)
-		print(x_source.shape, y_source.shape, z_source.shape, len(ids), len(frame_id), len(seq_ids), len(set(seq_ids)))
-		print(len(big_cycles), big_cycles)
-		print(len(small_cycles), small_cycles)
-
-	get_npy_data(save_dir, X, Y, Z, label, type='Train')
-	get_npy_data(save_dir, W_X, W_Y, W_Z, W_label, type='Walking')
-	get_npy_data(save_dir, S_X, S_Y, S_Z, S_label, type='Still')
-
-	if type == "deepseek-ai/DeepSeek-V3":
-		name = 'DeepSeek-V3'
-	elif type == "deepseek-ai/DeepSeek-R1":
-		name = 'DeepSeek-R1'
-	elif type == 'Qwen/Qwen3-32B':
-		name = 'Qwen3-32B'
-	elif type == 'Qwen/Qwen3-235B-A22B':
-		name = 'Qwen3-235B'
-	elif type == 'gpt-4.1':
-		client = OpenAI(
-			api_key="xxx")
-		name = type
-	elif type == 'Gemini-2.5-pro':
-		name = 'gemini-2.5-pro-preview-03-25'
-		from google import genai
-
-		client = genai.Client(api_key="xxx")
-
-
-	if question_num == 1:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please shortly summarize the key gait attributes based on these positions." \
-				" \n\n"
-	elif question_num == 2:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 22:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 3:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
-				" \n\n"
-	elif question_num == 33:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 20 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into four phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
-				" \n\n"
-
-	person_gait_sets_prompt = {}
-	person_gait_sets_answer = {}
-	person_gait_sets_reasoning = {}
-	person_gait_sets_prompt_list = []
-	person_gait_sets_answer_list = []
-	person_gait_sets_reasoning_list = []
-
-	total_num = len(Z)
-	for index, zz_row in enumerate(Z):
-		print('%d / %d, Label: %d' % (index, total_num, label[index]))
-		if label[index] not in person_gait_sets_prompt.keys():
-			person_gait_sets_prompt[label[index]] = []
-			person_gait_sets_answer[label[index]] = []
-			person_gait_sets_reasoning[label[index]] = []
-
-
-		# extract gait cycle
-		individual_seqs = copy.deepcopy(zz_row)
-		individual_seqs = np.array(individual_seqs)
-		end_num = individual_seqs.shape[0]
-		cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-		if len(cycle_arr) == 0:
-			continue
-
-		cycle_points = []
-		# extact three cycles in front, middle, back intervals
-		for ind, cycle in enumerate(cycle_arr):
-			if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					# print(try_cnt)
-					# print([cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-					# 	   cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-			elif cycle[0] >= individual_seqs.shape[0] // 2:
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-				break
-
-
-
-		z_row = copy.deepcopy(zz_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-		y_row = copy.deepcopy(Y[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-		x_row = copy.deepcopy(X[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-		for cycle_index, cycle_interval in enumerate(cycle_points):
-			pos_str = query
-
-			cycle_seq = x_row[cycle_interval[0]:cycle_interval[1]]
-
-			pos_str += 'X positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-
-			pos_str += '\n' + str(cycle_seq) + '\n\n'
-
-			pos_str += 'Y positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(y_row[cycle_interval[0]:cycle_interval[1]]) + '\n\n'
-			pos_str += 'Z positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(z_row[cycle_interval[0]:cycle_interval[1]]) + "\n\n Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible " \
-												"(e.g., remove '#', '*', '-', and other meaningless symbols)."
-
-			person_gait_sets_prompt[label[index]].append(pos_str)
-			person_gait_sets_prompt_list.append(pos_str)
-
-			print(str(np.array(cycle_seq).shape))
-
-			if type != 'Gemini-2.5-pro':
-				messages = [{"role": "user", "content": pos_str}]
-				# type = 'deepseek-reasoner'
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.chat.completions.create(
-							# model="deepseek-reasoner",
-							model=type,
-							messages=messages
-						)
-						# if type == 'deepseek-reasoner':
-						if type == "deepseek-ai/DeepSeek-R1":
-							reasoning_content = response.choices[0].message.reasoning_content
-							person_gait_sets_reasoning[label[index]].append(reasoning_content)
-							person_gait_sets_reasoning_list.append(reasoning_content)
-						content = response.choices[0].message.content
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-			elif type == 'Gemini-2.5-pro':
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.models.generate_content(
-							model=name, contents=pos_str
-						)
-						# print(response.text)
-						content = response.text
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-
-			person_gait_sets_answer[label[index]].append(content)
-			person_gait_sets_answer_list.append(content)
-
-			print(content)
-
-
-	try:
-		os.mkdir('./ques_' + str(question_num))
-	except:
-		pass
-	np.save('ques_' + str(question_num) + '/BIWI_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-	np.save('ques_' + str(question_num) + '/BIWI_answer_dict_' + name + '.npy', person_gait_sets_answer)
-
-	np.save('ques_' + str(question_num) + '/BIWI_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-	np.save('ques_' + str(question_num) + '/BIWI_answer_list_' + name + '.npy', person_gait_sets_answer_list)
-
-	# if type == 'deepseek-reasoner':
-	if type == "deepseek-ai/DeepSeek-R1":
-		np.save('ques_' + str(question_num) + '/BIWI_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-		np.save('ques_' + str(question_num) + '/BIWI_reasoning_list_' + name + '.npy',
-				person_gait_sets_reasoning_list)
-
-
-
-
-def process_dataset_3DGait_D_triple_cycle_turns(save_dir, fr=6):
-	global overlap, time_steps, client
-	try:
-		os.mkdir('Datasets/3DGait_D3/')
-	except:
-		pass
-	save_dir = 'Datasets/3DGait_D3/' + save_dir
-	try:
-		os.mkdir(save_dir)
-	except:
-		pass
-	overlap = fr
-	time_steps = fr
-	a = '3DGait/3DGait_diag/'
-	p_dir = os.listdir(a)
-	label = []
-	X = []
-	Y = []
-	Z = []
-	gal_label = []
-	gal_X = []
-	gal_Y = []
-	gal_Z = []
-	pro_label = []
-	pro_X = []
-	pro_Y = []
-	pro_Z = []
-	turns_cnt = 0
-	for index, p in enumerate(p_dir):
-		if 'Diag' not in p:
-			continue
-		# print(p)
-		p_num = int(p.split('Diag')[1])
-		data_dir = a + p
-		fold_dir = os.listdir(data_dir)
-		fold_dir = sorted(fold_dir)
-
-		if len(fold_dir) == 3:
-			# only 3 txt, for train (1) + probe (1) + gallery (1)
-			rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir)]
-			gal_seq_num = [rand_seq_nums[0]]
-			pro_seq_num = [rand_seq_nums[1]]
-			print('Diag Cls: %d | Gallery Seqs: %d | Probe Seq: %d | Total Seq: %d' % (
-			p_num, gal_seq_num[0], pro_seq_num, len(fold_dir)))
-		elif len(fold_dir) // 3 >= 4:
-			rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir),
-							 (turns_cnt + 2) % len(fold_dir), (turns_cnt + 3) % len(fold_dir), (turns_cnt + 4) % len(fold_dir),  (turns_cnt + 5) % len(fold_dir)]
-			gal_seq_num = rand_seq_nums[:3]
-			pro_seq_num = rand_seq_nums[3:]
-			print('Diag Cls: %d | Gallery Seqs: %d, %d, %d | Probe Seq: %d, %d, %d | Total Seq: %d' % (p_num, gal_seq_num[0], gal_seq_num[1], gal_seq_num[2], pro_seq_num[0], pro_seq_num[1], pro_seq_num[2], len(fold_dir)))
-		else:
-			rand_seq_nums = [turns_cnt % len(fold_dir), (turns_cnt + 1) % len(fold_dir),
-							 (turns_cnt + 2) % len(fold_dir), (turns_cnt + 3) % len(fold_dir)]
-			gal_seq_num = rand_seq_nums[:2]
-			pro_seq_num = rand_seq_nums[2:4]
-			print('Diag Cls: %d | Gallery Seqs: %d, %d| Probe Seq: %d, %d | Total Seq: %d' % (p_num, gal_seq_num[0], gal_seq_num[1], pro_seq_num[0], pro_seq_num[1], len(fold_dir)))
-		turns_cnt += 1
-		for seq_num, txt_ind in enumerate(fold_dir):
-			with open(a + p + '/' + txt_ind, 'r') as f:
-				lines = f.readlines()
-				x = []
-				y = []
-				z = []
-				x_t = []
-				y_t = []
-				z_t = []
-				cnt = 0
-				for line in lines:
-					coors = line.split(';')[1:]
-					x_t.append(float(coors[0]))
-					y_t.append(float(coors[1]))
-					z_t.append(float(coors[2]))
-					cnt += 1
-					if cnt % 25 == 0:
-						x.append(x_t)
-						y.append(y_t)
-						z.append(z_t)
-						x_t = []
-						y_t = []
-						z_t = []
-			# multi-class -> triple classes
-			if  p_num == 1 or p_num == 3:
-				p_num = 1
-			elif p_num == 2 or p_num == 4:
-				p_num = 2
-			if seq_num not in rand_seq_nums:
-				X.append(x[clip_num:-clip_num])
-				Y.append(y[clip_num:-clip_num])
-				Z.append(z[clip_num:-clip_num])
-				label.append(p_num)
-			elif seq_num in gal_seq_num:
-				gal_X.append(x[clip_num:-clip_num])
-				gal_Y.append(y[clip_num:-clip_num])
-				gal_Z.append(z[clip_num:-clip_num])
-				gal_label.append(p_num)
-			elif seq_num in pro_seq_num:
-				pro_X.append(x[clip_num:-clip_num])
-				pro_Y.append(y[clip_num:-clip_num])
-				pro_Z.append(z[clip_num:-clip_num])
-				pro_label.append(p_num)
-
-
-	# exit()
-
-	def get_npy_data(save_dir, X, Y ,Z, label, type):
-		print('Process %s data' % type)
-		x_source = []
-		y_source = []
-		z_source = []
-		# x_target = []
-		# y_target = []
-		# z_target = []
-		frames_cnt = 0
-		ids = {}
-		frame_id = []
-		seq_ids = []
-		big_cycles = []
-		small_cycles = []
-		for s in range(0, 1):
-			for index, zz_row in enumerate(Z):
-				# extract gait cycle
-				individual_seqs = copy.deepcopy(zz_row[s:])
-				individual_seqs = np.array(individual_seqs)
-				end_num = individual_seqs.shape[0]
-				cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-				# print(cycle_arr)
-				# exit()
-				cycle_points = []
-
-				# extact two cycles in the fist and last half intervals
-				for ind, cycle in enumerate(cycle_arr):
-					if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-					elif cycle[0] >= individual_seqs.shape[0] // 2:
-						if cycle[-1] - cycle[0] > 100:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-								big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						elif cycle[-1] - cycle[0] < 10:
-							try_cnt = 0
-							while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-									cycle_arr[ind + try_cnt][0] < 10:
-								try_cnt += 1
-							if ind + try_cnt >= len(cycle_arr):
-								try_cnt -= 1
-							# print(len(cycle_arr))
-							if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-								small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-							cycle_points.append(
-								[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-								 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-						else:
-							cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-						break
-
-				try:
-					z_row = copy.deepcopy(zz_row[s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-				except:
-					continue
-
-
-				if type == 'Train':
-					t = [z_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(z_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [z_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(z_row) // overlap)]
-				else:
-					continue
-
-
-				if len(t) > 0:
-					t = sum(t, [])
-					z_source.extend(t)
-					for i in range(len(t)):
-						if 0 <= i < len(t) // 2:
-							seq_ids.append(2 * index)
-						elif len(t) // 2 <= i:
-							seq_ids.append(2 * index + 1)
-
-				x_row = copy.deepcopy(X[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-				if type=='Train':
-					t = [x_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(x_row) - overlap) // (overlap // 2) + 1)]
-				elif s == 0:
-					t = [x_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(x_row) // overlap)]
-				else:
-					continue
-				person = label[index]
-				if person not in ids.keys():
-					ids[person] = []
-				if len(t) > 0:
-					ids[person].extend([i + frames_cnt for i in range(len(t))])
-				frame_id.extend([person for i in range(len(t))])
-				frames_cnt += len(t)
-				if len(t) > 0:
-					t = sum(t, [])
-					x_source.extend(t)
-
-				y_row = copy.deepcopy(Y[index][s:][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-				if type == 'Train':
-					t = [y_row[(i * overlap // 2): (i * overlap // 2 + overlap)] for i in
-					     range((len(y_row) - overlap) // (overlap // 2) + 1)]
-				elif s==0:
-					t = [y_row[(i * overlap): (i * overlap + overlap)] for i in
-					     range(len(y_row) // overlap)]
-				else:
-					continue
-
-				if len(t) > 0:
-					t = sum(t, [])
-					y_source.extend(t)
-
-		x_source = np.array(x_source)
-		y_source = np.array(y_source)
-		z_source = np.array(z_source)
-
-		if type == 'Train':
-			save_dir += 'train_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-
-			np.save(save_dir + 'source_x_3DGait_D3_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 'source_y_3DGait_D3_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 'source_z_3DGait_D3_' + str(fr) + '.npy', z_source)
-
-			np.save(save_dir + 'ids_3DGait_D3_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_3DGait_D3_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_3DGait_D3_' + str(fr) + '.npy', seq_ids)
-		else:
-			save_dir += 'test_npy_data/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-			save_dir += type + '/'
-			try:
-				os.mkdir(save_dir)
-			except:
-				pass
-
-			np.save(save_dir + 't_source_x_3DGait_D3_' + str(fr) + '.npy', x_source)
-			np.save(save_dir + 't_source_y_3DGait_D3_' + str(fr) + '.npy', y_source)
-			np.save(save_dir + 't_source_z_3DGait_D3_' + str(fr) + '.npy', z_source)
-			np.save(save_dir + 'ids_3DGait_D3_' + str(fr) + '.npy', ids)
-			np.save(save_dir + 'frame_id_3DGait_D3_' + str(fr) + '.npy', frame_id)
-			np.save(save_dir + 'seq_id_3DGait_D3_' + str(fr) + '.npy', seq_ids)
-		print(x_source.shape, y_source.shape, z_source.shape, len(ids), len(frame_id), len(seq_ids), len(set(seq_ids)))
-		print(len(big_cycles), big_cycles)
-		print(len(small_cycles), small_cycles)
-
-	get_npy_data(save_dir, X, Y, Z, label, type='Train')
-	get_npy_data(save_dir, gal_X, gal_Y, gal_Z, gal_label, type='gallery')
-	get_npy_data(save_dir, pro_X, pro_Y, pro_Z, pro_label, type='probe')
-
-	if type == "deepseek-ai/DeepSeek-V3":
-		name = 'DeepSeek-V3'
-	elif type == "deepseek-ai/DeepSeek-R1":
-		name = 'DeepSeek-R1'
-	elif type == 'Qwen/Qwen3-32B':
-		name = 'Qwen3-32B'
-	elif type == 'Qwen/Qwen3-235B-A22B':
-		name = 'Qwen3-235B'
-	elif type == 'gpt-4.1':
-		client = OpenAI(
-			api_key="xxx")
-		name = type
-	elif type == 'Gemini-2.5-pro':
-		name = 'gemini-2.5-pro-preview-03-25'
-		from google import genai
-
-		client = genai.Client(api_key="xxx")
-
-	if question_num == 1:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please shortly summarize the key gait attributes based on these positions." \
-				" \n\n"
-	elif question_num == 2:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘hands’, ‘torso’, and ‘legs’)  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 22:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"describe shortly how each body part (i.e., ‘head’, ‘left hand’, 'right hand', ‘torso’, ‘left leg’, and 'right leg')  moves in this gait cycle." \
-				" \n\n"
-	elif question_num == 3:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into three phases (i.e., start, middle, end), and describe shortly how a person does such gait." \
-				" \n\n"
-	elif question_num == 33:
-		query = "Given a gait cycle, represented by a sequence of 3D skeletons with 25 joints' 3D positions (frame frequency: 25 Hz/s), please extract the key gait attributes. " \
-				"I will first introduce the indices are: 'SpineBase 0', 'SpineMid 1', 'Neck 2', 'Head 3', 'LeftShoulder 4', 'LeftElbow 5', 'LeftWrist 6', 'LeftHand 7', " \
-				"'RightShoulder 8', 'RightElbow 9', 'RightWrist 10', 'RightHand 11', 'LeftHip 12', 'LeftKnee 13', 'LeftAnkle 14', 'LeftFoot 15', 'RightHip 16', 'RightKnee 17', " \
-				"'RightAnkle 18', 'RightFoot 19'" \
-				"\n\nI will give X, Y, Z positions (frame number * joint number) separately as follows. Please " \
-				"separate the gait into four phases (i.e., start, stance phase, swing phase, end), and describe shortly how a person does such gait." \
-				" \n\n"
-
-	person_gait_sets_prompt = {}
-	person_gait_sets_answer = {}
-	person_gait_sets_reasoning = {}
-	person_gait_sets_prompt_list = []
-	person_gait_sets_answer_list = []
-	person_gait_sets_reasoning_list = []
-
-	total_num = len(Z)
-	for index, zz_row in enumerate(Z):
-		print('%d / %d, Label: %d' % (index, total_num, label[index]))
-		if label[index] not in person_gait_sets_prompt.keys():
-			person_gait_sets_prompt[label[index]] = []
-			person_gait_sets_answer[label[index]] = []
-			person_gait_sets_reasoning[label[index]] = []
-
-		# extract gait cycle
-		individual_seqs = copy.deepcopy(zz_row)
-		individual_seqs = np.array(individual_seqs)
-		end_num = individual_seqs.shape[0]
-		cycle_arr = extract_cycle(left_foot=individual_seqs[:, 15], right_foot=individual_seqs[:, 19])
-
-		if len(cycle_arr) == 0:
-			continue
-
-		cycle_points = []
-		# extact three cycles in front, middle, back intervals
-		for ind, cycle in enumerate(cycle_arr):
-			if (cycle[0] <= individual_seqs.shape[0] // 2 < cycle[-1]):
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-			elif cycle[0] >= individual_seqs.shape[0] // 2:
-				if cycle[-1] - cycle[0] > 100:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][
-						0] > 100:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] > 100:
-						big_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0], cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				elif cycle[-1] - cycle[0] < 10:
-					try_cnt = 0
-					while ind + try_cnt < len(cycle_arr) and cycle_arr[ind + try_cnt][-1] - \
-							cycle_arr[ind + try_cnt][0] < 10:
-						try_cnt += 1
-					if ind + try_cnt >= len(cycle_arr):
-						try_cnt -= 1
-					if cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0] < 10:
-						small_cycles.append(cycle_arr[ind + try_cnt][-1] - cycle_arr[ind + try_cnt][0])
-					cycle_points.append(
-						[cycle_arr[ind + try_cnt][0] - cycle_arr[0][0],
-						 cycle_arr[ind + try_cnt][-1] - cycle_arr[0][0]])
-				else:
-					cycle_points.append([cycle[0] - cycle_arr[0][0], cycle[-1] - cycle_arr[0][0]])
-				break
-
-
-		z_row = copy.deepcopy(zz_row[cycle_arr[0][0]:cycle_arr[-1][-1]])
-		y_row = copy.deepcopy(Y[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-		x_row = copy.deepcopy(X[index][cycle_arr[0][0]:cycle_arr[-1][-1]])
-
-		for cycle_index, cycle_interval in enumerate(cycle_points):
-			pos_str = query
-			cycle_seq = x_row[cycle_interval[0]:cycle_interval[1]]
-
-			pos_str += 'X positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(cycle_seq) + '\n\n'
-			pos_str += 'Y positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(y_row[cycle_interval[0]:cycle_interval[1]]) + '\n\n'
-			pos_str += 'Z positions (Shape: %s):\n' % str(np.array(cycle_seq).shape)
-			pos_str += '\n' + str(z_row[cycle_interval[0]:cycle_interval[
-				1]]) + "\n\n Please respond with strictly less than 250 characters (including spaces), and keep the important numbers/values/text as much as possible " \
-					   "(e.g., remove '#', '*', '-', and other meaningless symbols)."
-
-			person_gait_sets_prompt[label[index]].append(pos_str)
-			person_gait_sets_prompt_list.append(pos_str)
-
-			print(str(np.array(cycle_seq).shape))
-
-			if type != 'Gemini-2.5-pro':
-				messages = [{"role": "user", "content": pos_str}]
-				# type = 'deepseek-reasoner'
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.chat.completions.create(
-							# model="deepseek-reasoner",
-							model=type,
-							messages=messages
-						)
-						# if type == 'deepseek-reasoner':
-						if type == "deepseek-ai/DeepSeek-R1":
-							reasoning_content = response.choices[0].message.reasoning_content
-							person_gait_sets_reasoning[label[index]].append(reasoning_content)
-							person_gait_sets_reasoning_list.append(reasoning_content)
-						content = response.choices[0].message.content
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-			elif type == 'Gemini-2.5-pro':
-				solved_flag = False
-				while True:
-					if solved_flag == True:
-						break
-					try:
-						response = client.models.generate_content(
-							model=name, contents=pos_str
-						)
-						# print(response.text)
-						content = response.text
-						solved_flag = True
-					except Exception as e:
-						# print(e)
-						# print('sleep and wait')
-						time.sleep(10)
-
-			person_gait_sets_answer[label[index]].append(content)
-			person_gait_sets_answer_list.append(content)
-
-			print(content)
-
-	exit()
-
-	try:
-		os.mkdir('./ques_' + str(question_num))
-	except:
-		pass
-	np.save('ques_' + str(question_num) + '/3DGait_D3_prompt_dict_' + name + '.npy', person_gait_sets_prompt)
-	np.save('ques_' + str(question_num) + '/3DGait_D3_answer_dict_' + name + '.npy', person_gait_sets_answer)
-
-	np.save('ques_' + str(question_num) + '/3DGait_D3_prompt_list_' + name + '.npy', person_gait_sets_prompt_list)
-	np.save('ques_' + str(question_num) + '/3DGait_D3_answer_list_' + name + '.npy', person_gait_sets_answer_list)
-
-	# if type == 'deepseek-reasoner':
-	if type == "deepseek-ai/DeepSeek-R1":
-		np.save('ques_' + str(question_num) + '/3DGait_D3_reasoning_dict_' + name + '.npy', person_gait_sets_reasoning)
-		np.save('ques_' + str(question_num) + '/3DGait_D3_reasoning_list_' + name + '.npy',
-				person_gait_sets_reasoning_list)
 
 
 if __name__ == '__main__':
@@ -2331,15 +878,7 @@ if __name__ == '__main__':
 		pass
 
 	f = 12
-	if dataset == 'KS20':
-		process_dataset_KS20_cycle_turns(str(f) + '/', f)
-	elif dataset == 'KGBD':
-		process_dataset_KGBD_cycle_turns(str(f) + '/', f)
-	elif dataset == 'IAS':
-		process_dataset_IAS_cycle_turns(str(f) + '/', f)
-	elif dataset == 'BIWI':
-		process_dataset_BIWI_cycle_turns(str(f) + '/', f)
-	elif dataset == '3DGait_D3':
-		process_dataset_3DGait_D_triple_cycle_turns(str(f) + '/', f)
+	process_dataset_KS20_cycle_turns(str(f) + '/', f)
+
 	exit()
 
