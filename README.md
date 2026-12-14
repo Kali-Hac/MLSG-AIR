@@ -1,8 +1,7 @@
 # Multi-Granularity Language-Skeleton Gait Prototype Contrast with Adaptive Informative Reweighting for Unsupervised Person Re-Identification
 
 ## Introduction
-This is the implementation of MLSG-AIR presented by "Multi-Granularity Language-Skeleton Gait Prototype Contrast with Adaptive Informative Reweighting for Unsupervised Person Re-Identification".  
-
+This is the official implementation of MLSG-AIR presented by "Multi-Granularity Language-Skeleton Gait Prototype Contrast with Adaptive Informative Reweighting for Unsupervised Person Re-Identification". The codes are used to reproduce experimental results of the proposed MLSG-AIR framework in the paper.
 
 ## Environment
 - Python >= 3.5
