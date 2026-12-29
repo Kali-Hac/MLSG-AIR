@@ -498,14 +498,13 @@ def process_dataset_KS20_cycle_turns(save_dir, fr=10):
 	elif type == 'Qwen/Qwen3-235B-A22B':
 		name = 'Qwen3-235B'
 	elif type == 'gpt-4.1':
-		client = OpenAI(api_key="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")
+		client = OpenAI(api_key="xxx")
 		name = type
 	elif type == 'Gemini-2.5-pro':
-		# 'AIzaSyCIQvsFSgupGlpmz14aU-cikqfzXdHOnwk'
 		name = 'gemini-2.5-pro-preview-03-25'
 		from google import genai
 
-		client = genai.Client(api_key="AIzaSyCIQvsFSgupGlpmz14aU-cikqfzXdHOnwk")
+		client = genai.Client(api_key="xxx")
 		# response = client.models.generate_content(
 		# 	model="gemini-2.0-flash", contents="Explain how AI works in a few words"
 		# )
